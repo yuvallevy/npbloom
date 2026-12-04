@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { UnpositionedTree } from 'npbloom-core';
+import { UnpositionedAnchoredTree } from 'npbloom-core';
 import TextOutputModal from './TextOutputModal.tsx';
 
 const useTextOutputModal = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [trees, setTrees] = useState<UnpositionedTree[]>([]);
+  const [trees, setTrees] = useState<UnpositionedAnchoredTree[]>([]);
 
-  const openTextOutputModal = (trees: UnpositionedTree[]) => {
+  const openTextOutputModal = (trees: UnpositionedAnchoredTree[]) => {
     setTrees(trees);
     setIsOpen(true);
   };

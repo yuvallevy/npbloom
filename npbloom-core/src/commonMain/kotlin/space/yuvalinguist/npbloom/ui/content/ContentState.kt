@@ -135,11 +135,11 @@ internal data class PlotChanged(val plotIndex: PlotIndex, val old: UnpositionedP
     ContentChange
 
 internal data class PlotDeleted(val plotIndex: PlotIndex, val removedPlot: UnpositionedPlot) : ContentChange
-internal data class TreeAdded(val plotIndex: PlotIndex, val newTree: UnpositionedTree) : ContentChange
-internal data class TreeChanged(val plotIndex: PlotIndex, val old: UnpositionedTree, val new: UnpositionedTree) :
+internal data class TreeAdded(val plotIndex: PlotIndex, val newTree: UnpositionedAnchoredTree) : ContentChange
+internal data class TreeChanged(val plotIndex: PlotIndex, val old: UnpositionedAnchoredTree, val new: UnpositionedAnchoredTree) :
     ContentChange
 
-internal data class TreeDeleted(val plotIndex: PlotIndex, val removedTree: UnpositionedTree) : ContentChange
+internal data class TreeDeleted(val plotIndex: PlotIndex, val removedTree: UnpositionedAnchoredTree) : ContentChange
 internal data class ShapeAdded(val plotIndex: PlotIndex, val newShape: PersistentPlotShape) : ContentChange
 internal data class ShapeChanged(val plotIndex: PlotIndex, val old: PersistentPlotShape, val new: PersistentPlotShape) : ContentChange
 internal data class ShapeDeleted(val plotIndex: PlotIndex, val removedShape: PersistentPlotShape) : ContentChange
@@ -239,7 +239,7 @@ private fun makeUndoable(state: ContentState, action: ContentAction): ContentCha
 
     is AddTree -> TreeAdded(
         action.plotIndex,
-        UnpositionedTree(action.newTreeId, action.sentence, action.nodes, coordsInPlot = action.coordsInPlot)
+        UnpositionedAnchoredTree(action.newTreeId, action.sentence, action.nodes, coordsInPlot = action.coordsInPlot)
     )
 
     is SetTreeContent -> TreeChanged(

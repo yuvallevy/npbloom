@@ -17,7 +17,7 @@ class CoordsTest {
 
     private val positionedPlot = PositionedPlot(
         trees = EntitySet(
-            PositionedTree(
+            PositionedAnchoredTree(
                 id = "YC38BV4q",
                 sentence = "Alex baked cookies.",
                 nodes = EntitySet(

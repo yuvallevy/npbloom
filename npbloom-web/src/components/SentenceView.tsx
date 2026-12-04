@@ -2,7 +2,7 @@ import React, { useContext, useRef } from 'react';
 import { Id, Sentence } from '../types';
 import {
   AddNodeBySelection, coordsInPlotToCoordsInClient, EntitySelectionAction, formatSubscriptInString, generateNodeId,
-  NoSelectionInPlot, PositionedTree, RemoveTree, SelectionInPlot, SelectParentNodes, SetSelectedNodeSlice, SetSelection,
+  NoSelectionInPlot, PositionedAnchoredTree, RemoveTree, SelectionInPlot, SelectParentNodes, SetSelectedNodeSlice, SetSelection,
   SetSentence, SetTree, SetTreeFromLbn, SliceSelectionInPlot, StringSlice
 } from 'npbloom-core';
 import { extractTreeFromClipboardData } from '../io/clipboardIo';
@@ -20,7 +20,7 @@ const EMPTY_SENTENCE_WIDTH = 120;
 const EXTRA_SENTENCE_WIDTH = 4;
 
 interface SentenceViewProps {
-  tree: PositionedTree;
+  tree: PositionedAnchoredTree;
   treeId: Id;
   acceptMouseEvents?: boolean;
   className?: string;

@@ -15,7 +15,7 @@ import kotlin.js.JsName
 @JsExport
 @Serializable
 data class UnpositionedPlot internal constructor(
-    @SerialName("t") val trees: EntitySet<UnpositionedTree> = EntitySet(),
+    @SerialName("t") val trees: EntitySet<UnpositionedAnchoredTree> = EntitySet(),
     @SerialName("s") val shapes: EntitySet<PersistentPlotShape> = EntitySet(),
 ) {
     val isEmpty get() = trees.isEmpty() && shapes.isEmpty()
@@ -31,7 +31,7 @@ data class UnpositionedPlot internal constructor(
     internal operator fun contains(nodeIndicator: NodeIndicatorInPlot) =
         nodeIndicator.treeId in this && nodeIndicator.nodeId in tree(nodeIndicator.treeId)
 
-    internal fun setTree(tree: UnpositionedTree) = copy(trees = trees + tree)
+    internal fun setTree(tree: UnpositionedAnchoredTree) = copy(trees = trees + tree)
 
     internal fun removeTree(treeId: Id) = copy(trees = trees - treeId)
 

@@ -9,7 +9,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class NodeCreationTriggerTest {
-    private val positionedTree = PositionedTree(
+    private val positionedTree = PositionedAnchoredTree(
         id = "4BhlO7NO",
         sentence = "Alex baked cookies.",
         nodes = EntitySet(
@@ -21,7 +21,7 @@ class NodeCreationTriggerTest {
         width = 129.0,
     )
 
-    private val positionedTreeWithDitransitiveVerb = PositionedTree(
+    private val positionedTreeWithDitransitiveVerb = PositionedAnchoredTree(
         id = "4BhlO7NP",
         sentence = "Alex baked me cookies.",
         nodes = EntitySet(

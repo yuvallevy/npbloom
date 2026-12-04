@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
 import SentenceView from '../../components/SentenceView';
-import { CoordsInPlot, EntitySet, PositionedTree } from 'npbloom-core';
+import { CoordsInPlot, EntitySet, PositionedAnchoredTree } from 'npbloom-core';
 
 describe('sentence rendering', () => {
-  const tree = new PositionedTree(
+  const tree = new PositionedAnchoredTree(
     'IOVaVs',
     'Noun verb phrases.',
     EntitySet.of([]),

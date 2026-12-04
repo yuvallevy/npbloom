@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
 import TreeView from '../../components/TreeView';
 import {
-  CoordsInPlot, CoordsInTree, EntitySet, PositionedBranchingNode, PositionedTerminalNode, PositionedTree, StringSlice,
+  CoordsInPlot, CoordsInTree, EntitySet, PositionedBranchingNode, PositionedTerminalNode, PositionedAnchoredTree, StringSlice,
   TreeXRange
 } from 'npbloom-core';
 
 describe('tree rendering', () => {
-  const tree = new PositionedTree(
+  const tree = new PositionedAnchoredTree(
     'nNQGVK0O',
     'Noun verbs very adverbly.',
     EntitySet.of([
@@ -22,7 +22,7 @@ describe('tree rendering', () => {
     104,
   );
 
-  const treeWithUnlabeledNode = new PositionedTree(
+  const treeWithUnlabeledNode = new PositionedAnchoredTree(
     'lv846',
     'Who was IP?',
     EntitySet.of([

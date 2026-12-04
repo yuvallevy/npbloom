@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { treeToLbn, UnpositionedTree } from 'npbloom-core';
+import { treeToLbn, UnpositionedAnchoredTree } from 'npbloom-core';
 import { Button, Group, Menu, Modal, Textarea, useMantineTheme } from '@mantine/core';
 import { IconExternalLink } from '@tabler/icons-react';
 import './TextOutputModal.scss';
@@ -7,7 +7,7 @@ import './TextOutputModal.scss';
 interface TextOutputModalProps {
   isOpen: boolean;
   onClose: () => void;
-  trees: UnpositionedTree[];
+  trees: UnpositionedAnchoredTree[];
 }
 
 const generateMshangCaPermalink = (text: string) => {

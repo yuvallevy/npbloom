@@ -21,7 +21,7 @@ The `npbloom-core` library is implemented in Kotlin Multiplatform. Its base pack
 
 #### Unpositioned structures
 
-The central data structures in the `content` package are `UnpositionedPlot`, `UnpositionedTree`, and the subclasses of `UnpositionedNode`, which represent the core data structures for syntax trees. These classes are "unpositioned" because they do not contain any information about the layout of the tree when rendered; they only represent the abstract structure of the tree and the relationships between nodes.
+The central data structures in the `content` package are `UnpositionedPlot`, `UnpositionedAnchoredTree`, and the subclasses of `UnpositionedNode`, which represent the core data structures for syntax trees. These classes are "unpositioned" because they do not contain any information about the layout of the tree when rendered; they only represent the abstract structure of the tree and the relationships between nodes.
 
 A "plot" is a canvas on which trees are drawn. A plot can contain any number of trees, and trees can be moved around on the plot independently of each other. This allows for more flexible layouts, such as having multiple trees side by side for comparison, or illustrating a progression of trees over time.
 
@@ -29,11 +29,11 @@ NB: The word "forest" appears in the codebase a few times, but it is used in the
 
 Another class that features throughout the package is `EntitySet<T>`, which is a relatively unsophisticated generic data structure for storing "things with IDs" in it. It is a bit of a cross between a `Set<T>` and a `Map<Id, T>`, allowing ergonomic iteration over the values as if it were a set, while also allowing O(1) lookup by ID as if it were a map. Internally, objects are stored in a `Map<Id, T>`, but the class mirrors the API of a `Set<T>` as closely as possible. It does not extend or implement any collection interfaces in order to facilitate interop with JS.
 
-`UnpositionedPlot` and `UnpositionedTree` both use `EntitySet` to store their child entities: a plot has an `EntitySet<UnpositionedTree>` and a tree has an `EntitySet<UnpositionedNode>`. `UnpositionedTree` also includes its corresponding sentence as a string, which is used for rendering the sentence below the tree and for various operations that involve the words.
+`UnpositionedPlot` and `UnpositionedAnchoredTree` both use `EntitySet` to store their child entities: a plot has an `EntitySet<UnpositionedAnchoredTree>` and a tree has an `EntitySet<UnpositionedNode>`. `UnpositionedAnchoredTree` also includes its corresponding sentence as a string, which is used for rendering the sentence below the tree and for various operations that involve the words.
 
-Despite their names, `UnpositionedTree` and the subclasses of `UnpositionedNode` do include _some_ positioning information - just the minimum required for determining the actual positions of the rendered elements later.
+Despite their names, `UnpositionedAnchoredTree` and the subclasses of `UnpositionedNode` do include _some_ positioning information - just the minimum required for determining the actual positions of the rendered elements later.
 
-* `UnpositionedTree` includes `coordsInPlot`, which is the coordinates of the tree as a whole within the plot. The anchor point for a tree is the top-left corner of the bounding box **of the sentence** (not of the tree itself). This is because the sentence is positioned first, and the tree is built upwards on top of it, with all the nodes in the tree having a negative Y position with respect to the tree itself. This will become important later as we discuss the layout algorithm.
+* `UnpositionedAnchoredTree` includes `coordsInPlot`, which is the coordinates of the tree as a whole within the plot. The anchor point for a tree is the top-left corner of the bounding box **of the sentence** (not of the tree itself). This is because the sentence is positioned first, and the tree is built upwards on top of it, with all the nodes in the tree having a negative Y position with respect to the tree itself. This will become important later as we discuss the layout algorithm.
 
 * `UnpositionedNode` includes `offset`, which is the offset of the node from its natural position within the tree according to the layout algorithm. For any node where the user has not manually adjusted the position, this will be `(0, 0)`; if it is anything else, the layout algorithm will take this into account when determining the final position of the node on the canvas and will also account for it when positioning other nodes relative to it. This allows for manual adjustments to the layout without interfering with the automatic layout logic.
 
@@ -97,7 +97,7 @@ The `content` package includes a number of `@Serializable` classes. In almost al
 
 #### The layout algorithm
 
-The central classes for the layout algorithm are `PositionedPlot`, `PositionedTree`, and the subclasses of `PositionedNode`. These classes are similar to their unpositioned counterparts, with the following differences:
+The central classes for the layout algorithm are `PositionedPlot`, `PositionedAnchoredTree`, and the subclasses of `PositionedNode`. These classes are similar to their unpositioned counterparts, with the following differences:
 
 * Instead of `offset: TreeCoordsOffset`, they have `position: CoordsInTree`. This is the actual position of the node within the tree, taking into account any adjustments made by the user.
 * Instead of `triangle` being a boolean flag on terminal nodes, it is a `TreeXRange`, denoting the range of X positions that the triangle occupies. These are not indices within the sentence string, but actual visual coordinates on the canvas. This helps the renderer know how big the triangle should be and where it should be positioned, without having to do any additional calculations based on the sentence string.
@@ -105,7 +105,7 @@ The central classes for the layout algorithm are `PositionedPlot`, `PositionedTr
 
 The entire layout algorithm is implemented in `content/positioned/Positioning.kt`. The entry point is the `applyNodePositionsToPlot` function, which takes an `UnpositionedPlot` and returns a `PositionedPlot` with the positions of all nodes calculated.
 
-The heart of the algorithm is the recursive `applyNodePositions` function, which the `applyNodePositionsToPlot` function calls for each tree in the plot. This function takes an `EntitySet<UnpositionedNode>` representing the nodes to be positioned and the `UnpositionedTree` they belong to, and returns an `EntitySet<PositionedNode>` with the positions of all nodes calculated.
+The heart of the algorithm is the recursive `applyNodePositions` function, which the `applyNodePositionsToPlot` function calls for each tree in the plot. This function takes an `EntitySet<UnpositionedNode>` representing the nodes to be positioned and the `UnpositionedAnchoredTree` they belong to, and returns an `EntitySet<PositionedNode>` with the positions of all nodes calculated.
 
 The algorithm first works out which of the nodes to be positioned can be positioned based on the information available. At first, these are:
 * Terminal nodes, whose positions are determined only by their slices and the sentence string.
@@ -363,7 +363,7 @@ In addition to the UI state, the settings state from `SettingsState.kt` is also 
 The `PlotView` component is responsible for rendering the entire plot, including all trees and their sentences, covering the entire screen except for the main menu, toolbox, and plot selector. It uses the current state as described above to determine what to render and how to render it, and also dispatches actions in response to user interactions with the plot (e.g. clicking on a node, dragging a tree, etc.).
 
 `PlotView` contains components of the following kinds:
-* `TreeView`: Responsible for rendering a single tree, including its nodes and edges, and handling interactions with them. Internally, it receives a `PositionedTree` derived from the state.
+* `TreeView`: Responsible for rendering a single tree, including its nodes and edges, and handling interactions with them. Internally, it receives a `PositionedAnchoredTree` derived from the state.
 * `SentenceView`: An editable text input for the sentence corresponding to a tree. It is rendered below the tree and allows the user to edit the sentence directly.
 * `LabelNodeEditor`: If a node label is being edited, this component renders a text input for editing the label directly on the canvas, positioned on top of the node.
 
@@ -423,7 +423,7 @@ Finally, another event that `PlotView` handles directly is dropping labelled bra
 
 #### `TreeView`
 
-A direct descendant of `PlotView`, `TreeView` is responsible for rendering a single tree, including its nodes and edges, and handling interactions with them. It receives a `PositionedTree` from its parent `PlotView`, which includes all the information about the tree's structure and the positions of its nodes.
+A direct descendant of `PlotView`, `TreeView` is responsible for rendering a single tree, including its nodes and edges, and handling interactions with them. It receives a `PositionedAnchoredTree` from its parent `PlotView`, which includes all the information about the tree's structure and the positions of its nodes.
 
 The most important bit of functionality in `TreeView` is `renderNode`, which takes a `PositionedNode` and renders it as an SVG element on the canvas. This includes rendering the node's label, its edges to its children, and any interaction handlers for clicking, dragging, etc.
 

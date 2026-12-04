@@ -22,7 +22,7 @@ import {
   PositionedBranchingNode,
   PositionedNode,
   PositionedTerminalNode,
-  PositionedTree,
+  PositionedAnchoredTree,
   SelectionInPlot,
   SetSelection,
   StartEditing,
@@ -53,7 +53,7 @@ interface NodeCreationTriggerClickZoneProps {
 
 interface TreeViewProps {
   treeId: Id;
-  tree: PositionedTree;
+  tree: PositionedAnchoredTree;
   isAltHeld?: boolean;
   acceptMouseEvents?: boolean;
   nodeDragOffset?: ClientCoordsOffset;

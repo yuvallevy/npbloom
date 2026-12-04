@@ -17,7 +17,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class PositioningTest {
-    private val treeWithTerminalNodes = UnpositionedTree(
+    private val treeWithTerminalNodes = UnpositionedAnchoredTree(
         id = "O29",
         sentence = "Noun verbs.",
         nodes = EntitySet(
@@ -27,7 +27,7 @@ class PositioningTest {
         coordsInPlot = CoordsInPlot.ZERO,
     )
 
-    private val treeWithTriangleNodes = UnpositionedTree(
+    private val treeWithTriangleNodes = UnpositionedAnchoredTree(
         id = "oqYi7",
         sentence = "Noun verb phrases.",
         nodes = EntitySet(
@@ -37,7 +37,7 @@ class PositioningTest {
         coordsInPlot = CoordsInPlot.ZERO,
     )
 
-    private val treeWithStrandedNodes = UnpositionedTree(
+    private val treeWithStrandedNodes = UnpositionedAnchoredTree(
         id = "7NI69oA",
         sentence = "Noun verbs.",
         nodes = EntitySet(
@@ -46,7 +46,7 @@ class PositioningTest {
         coordsInPlot = CoordsInPlot.ZERO,
     )
 
-    private val treeWithBranchingNodes = UnpositionedTree(
+    private val treeWithBranchingNodes = UnpositionedAnchoredTree(
         id = "BJcX",
         sentence = "Noun verbs.",
         nodes = EntitySet(
@@ -57,7 +57,7 @@ class PositioningTest {
         coordsInPlot = CoordsInPlot.ZERO,
     )
 
-    private val treeWithBranchingAndTriangleNodes = UnpositionedTree(
+    private val treeWithBranchingAndTriangleNodes = UnpositionedAnchoredTree(
         id = "926mr",
         sentence = "Noun verb phrases.",
         nodes = EntitySet(
@@ -68,7 +68,7 @@ class PositioningTest {
         coordsInPlot = CoordsInPlot.ZERO,
     )
 
-    private val treeWithVerticallyAlignedNode = UnpositionedTree(
+    private val treeWithVerticallyAlignedNode = UnpositionedAnchoredTree(
         id = "926mr",
         sentence = "Noun verbs.",
         nodes = EntitySet(
@@ -80,7 +80,7 @@ class PositioningTest {
         coordsInPlot = CoordsInPlot.ZERO,
     )
 
-    private val treeWithFoldedBranchingNodes = UnpositionedTree(
+    private val treeWithFoldedBranchingNodes = UnpositionedAnchoredTree(
         id = "foldedTree",
         sentence = "Long phrase verbs.",
         nodes = EntitySet(

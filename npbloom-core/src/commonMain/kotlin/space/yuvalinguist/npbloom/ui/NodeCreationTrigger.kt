@@ -73,7 +73,7 @@ private fun getWordSlices(sentence: Sentence): Set<StringSlice> =
 private fun getSpaceSequenceSlices(sentence: Sentence): Set<StringSlice> =
     spaceSequenceRegex.findAll(sentence).map { StringSlice(it.range.first + 1, it.range.last) }.toSet()
 
-private fun PositionedTree.getNodeCreationTargets(
+private fun PositionedAnchoredTree.getNodeCreationTargets(
     strWidthFunc: StrWidthFunc,
     selectionInPlot: SelectionInPlot,
 ): Set<NodeCreationTarget> {
@@ -132,7 +132,7 @@ private fun PositionedTree.getNodeCreationTargets(
 }
 
 @JsName("getNodeCreationTriggersAsKtList")
-fun PositionedTree.getNodeCreationTriggers(
+fun PositionedAnchoredTree.getNodeCreationTriggers(
     strWidthFunc: StrWidthFunc,
     selectionInPlot: SelectionInPlot,
 ): List<NodeCreationTrigger> =

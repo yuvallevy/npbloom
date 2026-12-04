@@ -10,7 +10,7 @@ import kotlin.js.ExperimentalJsExport
 import kotlin.js.JsExport
 
 @JsExport
-data class PositionedTree(
+data class PositionedAnchoredTree(
     override val id: Id,
     override val sentence: Sentence,
     val nodes: EntitySet<PositionedNode>,

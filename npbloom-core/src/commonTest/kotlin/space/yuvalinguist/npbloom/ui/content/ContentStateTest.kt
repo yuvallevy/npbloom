@@ -13,7 +13,7 @@ class ContentStateTest {
         plots = listOf(
             UnpositionedPlot(
                 trees = EntitySet(
-                    UnpositionedTree(
+                    UnpositionedAnchoredTree(
                         id = "aa",
                         sentence = "tree state",
                         nodes = EntitySet(
@@ -22,7 +22,7 @@ class ContentStateTest {
                         ),
                         coordsInPlot = CoordsInPlot.ZERO,
                     ),
-                    UnpositionedTree(
+                    UnpositionedAnchoredTree(
                         id = "zz",
                         sentence = "nodes rock",
                         nodes = EntitySet(
@@ -36,7 +36,7 @@ class ContentStateTest {
             ),
             UnpositionedPlot(
                 trees = EntitySet(
-                    UnpositionedTree(
+                    UnpositionedAnchoredTree(
                         id = "aa",
                         sentence = "syntax is fun",
                         nodes = EntitySet(
@@ -59,7 +59,7 @@ class ContentStateTest {
                 testInitialState.plots[1],
                 UnpositionedPlot(
                     trees = EntitySet(
-                        UnpositionedTree(
+                        UnpositionedAnchoredTree(
                             id = "aa",
                             sentence = "syntax is fun",
                             nodes = EntitySet(
@@ -122,7 +122,7 @@ class ContentStateTest {
                     testInitialState.plots[0],
                     UnpositionedPlot(
                         trees = EntitySet(
-                            UnpositionedTree(
+                            UnpositionedAnchoredTree(
                                 id = "aa",
                                 sentence = "syntax is fun",
                                 nodes = EntitySet(
@@ -141,7 +141,7 @@ class ContentStateTest {
             newUndoableAction = TreeChanged(
                 plotIndex = 1,
                 old = testInitialState.plots[1].tree("aa"),
-                new = UnpositionedTree(
+                new = UnpositionedAnchoredTree(
                     id = "aa",
                     sentence = "syntax is fun",
                     nodes = EntitySet(
@@ -162,7 +162,7 @@ class ContentStateTest {
                 plots = listOf(
                     UnpositionedPlot(
                         trees = EntitySet(
-                            UnpositionedTree(
+                            UnpositionedAnchoredTree(
                                 id = "aa",
                                 sentence = "tree state",
                                 nodes = EntitySet(
@@ -176,7 +176,7 @@ class ContentStateTest {
                                 ),
                                 coordsInPlot = CoordsInPlot(0.0, 0.0),
                             ),
-                            UnpositionedTree(
+                            UnpositionedAnchoredTree(
                                 id = "zz",
                                 sentence = "nodes rock",
                                 nodes = EntitySet(
@@ -212,7 +212,7 @@ class ContentStateTest {
                 old = testInitialState.plots[0],
                 new = UnpositionedPlot(
                     trees = EntitySet(
-                        UnpositionedTree(
+                        UnpositionedAnchoredTree(
                             id = "aa",
                             sentence = "tree state",
                             nodes = EntitySet(
@@ -226,7 +226,7 @@ class ContentStateTest {
                             ),
                             coordsInPlot = CoordsInPlot(0.0, 0.0),
                         ),
-                        UnpositionedTree(
+                        UnpositionedAnchoredTree(
                             id = "zz",
                             sentence = "nodes rock",
                             nodes = EntitySet(
@@ -265,7 +265,7 @@ class ContentStateTest {
                 plots = listOf(
                     UnpositionedPlot(
                         trees = EntitySet(
-                            UnpositionedTree(
+                            UnpositionedAnchoredTree(
                                 id = "zz",
                                 sentence = "nodes rock",
                                 nodes = EntitySet(
@@ -301,7 +301,7 @@ class ContentStateTest {
                 old = testInitialState.plots[0],
                 new = UnpositionedPlot(
                     trees = EntitySet(
-                        UnpositionedTree(
+                        UnpositionedAnchoredTree(
                             id = "zz",
                             sentence = "nodes rock",
                             nodes = EntitySet(
@@ -340,7 +340,7 @@ class ContentStateTest {
                 plots = listOf(
                     UnpositionedPlot(
                         trees = EntitySet(
-                            UnpositionedTree(
+                            UnpositionedAnchoredTree(
                                 id = "aa",
                                 sentence = "tree state",
                                 nodes = EntitySet(
@@ -361,7 +361,7 @@ class ContentStateTest {
                                 ),
                                 coordsInPlot = CoordsInPlot(0.0, 0.0),
                             ),
-                            UnpositionedTree(
+                            UnpositionedAnchoredTree(
                                 id = "zz",
                                 sentence = "nodes rock",
                                 nodes = EntitySet(
@@ -385,7 +385,7 @@ class ContentStateTest {
             newUndoableAction = TreeChanged(
                 plotIndex = 0,
                 old = testInitialState.plots[0].tree("zz"),
-                new = UnpositionedTree(
+                new = UnpositionedAnchoredTree(
                     id = "zz",
                     sentence = "nodes rock",
                     nodes = EntitySet(
@@ -406,7 +406,7 @@ class ContentStateTest {
                 plots = listOf(
                     UnpositionedPlot(
                         trees = EntitySet(
-                            UnpositionedTree(
+                            UnpositionedAnchoredTree(
                                 id = "aa",
                                 sentence = "tree state",
                                 nodes = EntitySet(
@@ -427,7 +427,7 @@ class ContentStateTest {
                                 ),
                                 coordsInPlot = CoordsInPlot(0.0, 0.0),
                             ),
-                            UnpositionedTree(
+                            UnpositionedAnchoredTree(
                                 id = "zz",
                                 sentence = "nodes rock",
                                 nodes = EntitySet(
@@ -470,7 +470,7 @@ class ContentStateTest {
             newUndoableAction = TreeChanged(
                 plotIndex = 0,
                 old = testInitialState.plots[0].tree("zz"),
-                new = UnpositionedTree(
+                new = UnpositionedAnchoredTree(
                     id = "zz",
                     sentence = "nodes rock",
                     nodes = EntitySet(
@@ -504,7 +504,7 @@ class ContentStateTest {
                 plots = listOf(
                     UnpositionedPlot(
                         trees = EntitySet(
-                            UnpositionedTree(
+                            UnpositionedAnchoredTree(
                                 id = "aa",
                                 sentence = "tree state",
                                 nodes = EntitySet(
@@ -525,7 +525,7 @@ class ContentStateTest {
                                 ),
                                 coordsInPlot = CoordsInPlot(0.0, 0.0),
                             ),
-                            UnpositionedTree(
+                            UnpositionedAnchoredTree(
                                 id = "zz",
                                 sentence = "nodes rock",
                                 nodes = EntitySet(
@@ -557,7 +557,7 @@ class ContentStateTest {
                 old = testInitialState.plots[0],
                 new = UnpositionedPlot(
                     trees = EntitySet(
-                        UnpositionedTree(
+                        UnpositionedAnchoredTree(
                             id = "aa",
                             sentence = "tree state",
                             nodes = EntitySet(
@@ -578,7 +578,7 @@ class ContentStateTest {
                             ),
                             coordsInPlot = CoordsInPlot(0.0, 0.0),
                         ),
-                        UnpositionedTree(
+                        UnpositionedAnchoredTree(
                             id = "zz",
                             sentence = "nodes rock",
                             nodes = EntitySet(
@@ -613,7 +613,7 @@ class ContentStateTest {
                 plots = listOf(
                     UnpositionedPlot(
                         trees = EntitySet(
-                            UnpositionedTree(
+                            UnpositionedAnchoredTree(
                                 id = "aa",
                                 sentence = "tree state",
                                 nodes = EntitySet(
@@ -622,7 +622,7 @@ class ContentStateTest {
                                 ),
                                 coordsInPlot = CoordsInPlot.ZERO,
                             ),
-                            UnpositionedTree(
+                            UnpositionedAnchoredTree(
                                 id = "zz",
                                 sentence = "nodes rock",
                                 nodes = EntitySet(
@@ -642,7 +642,7 @@ class ContentStateTest {
                 old = testInitialState.plots[0],
                 new = UnpositionedPlot(
                     trees = EntitySet(
-                        UnpositionedTree(
+                        UnpositionedAnchoredTree(
                             id = "aa",
                             sentence = "tree state",
                             nodes = EntitySet(
@@ -663,7 +663,7 @@ class ContentStateTest {
                             ),
                             coordsInPlot = CoordsInPlot(0.0, 0.0),
                         ),
-                        UnpositionedTree(
+                        UnpositionedAnchoredTree(
                             id = "zz",
                             sentence = "nodes rock",
                             nodes = EntitySet(
@@ -701,7 +701,7 @@ class ContentStateTest {
                 plots = listOf(
                     UnpositionedPlot(
                         trees = EntitySet(
-                            UnpositionedTree(
+                            UnpositionedAnchoredTree(
                                 id = "aa",
                                 sentence = "tree state",
                                 nodes = EntitySet(
@@ -722,7 +722,7 @@ class ContentStateTest {
                                 ),
                                 coordsInPlot = CoordsInPlot(0.0, 0.0),
                             ),
-                            UnpositionedTree(
+                            UnpositionedAnchoredTree(
                                 id = "zz",
                                 sentence = "nodes rock",
                                 nodes = EntitySet(
@@ -754,7 +754,7 @@ class ContentStateTest {
                 old = testInitialState.plots[0],
                 new = UnpositionedPlot(
                     trees = EntitySet(
-                        UnpositionedTree(
+                        UnpositionedAnchoredTree(
                             id = "aa",
                             sentence = "tree state",
                             nodes = EntitySet(
@@ -775,7 +775,7 @@ class ContentStateTest {
                             ),
                             coordsInPlot = CoordsInPlot(0.0, 0.0),
                         ),
-                        UnpositionedTree(
+                        UnpositionedAnchoredTree(
                             id = "zz",
                             sentence = "nodes rock",
                             nodes = EntitySet(
@@ -810,7 +810,7 @@ class ContentStateTest {
                 plots = listOf(
                     UnpositionedPlot(
                         trees = EntitySet(
-                            UnpositionedTree(
+                            UnpositionedAnchoredTree(
                                 id = "aa",
                                 sentence = "tree state",
                                 nodes = EntitySet(
@@ -831,7 +831,7 @@ class ContentStateTest {
                                 ),
                                 coordsInPlot = CoordsInPlot(0.0, 0.0),
                             ),
-                            UnpositionedTree(
+                            UnpositionedAnchoredTree(
                                 id = "zz",
                                 sentence = "nodes rock",
                                 nodes = EntitySet(
@@ -861,7 +861,7 @@ class ContentStateTest {
             newUndoableAction = TreeChanged(
                 plotIndex = 0,
                 old = testInitialState.plots[0].tree("aa"),
-                new = UnpositionedTree(
+                new = UnpositionedAnchoredTree(
                     id = "aa",
                     sentence = "tree state",
                     nodes = EntitySet(
@@ -881,7 +881,7 @@ class ContentStateTest {
                 plots = listOf(
                     UnpositionedPlot(
                         trees = EntitySet(
-                            UnpositionedTree(
+                            UnpositionedAnchoredTree(
                                 id = "aa",
                                 sentence = "tree state",
                                 nodes = EntitySet(
@@ -902,7 +902,7 @@ class ContentStateTest {
                                 ),
                                 coordsInPlot = CoordsInPlot(0.0, 0.0),
                             ),
-                            UnpositionedTree(
+                            UnpositionedAnchoredTree(
                                 id = "zz",
                                 sentence = "nodes rock",
                                 nodes = EntitySet(
@@ -934,7 +934,7 @@ class ContentStateTest {
                 old = testInitialState.plots[0],
                 new = UnpositionedPlot(
                     trees = EntitySet(
-                        UnpositionedTree(
+                        UnpositionedAnchoredTree(
                             id = "aa",
                             sentence = "tree state",
                             nodes = EntitySet(
@@ -955,7 +955,7 @@ class ContentStateTest {
                             ),
                             coordsInPlot = CoordsInPlot(0.0, 0.0),
                         ),
-                        UnpositionedTree(
+                        UnpositionedAnchoredTree(
                             id = "zz",
                             sentence = "nodes rock",
                             nodes = EntitySet(
@@ -990,7 +990,7 @@ class ContentStateTest {
                 plots = listOf(
                     UnpositionedPlot(
                         trees = EntitySet(
-                            UnpositionedTree(
+                            UnpositionedAnchoredTree(
                                 id = "aa",
                                 sentence = "tee state",
                                 nodes = EntitySet(
@@ -1011,7 +1011,7 @@ class ContentStateTest {
                                 ),
                                 coordsInPlot = CoordsInPlot(0.0, 0.0),
                             ),
-                            UnpositionedTree(
+                            UnpositionedAnchoredTree(
                                 id = "zz",
                                 sentence = "nodes rock",
                                 nodes = EntitySet(
@@ -1041,7 +1041,7 @@ class ContentStateTest {
             newUndoableAction = TreeChanged(
                 plotIndex = 0,
                 old = testInitialState.plots[0].tree("aa"),
-                new = UnpositionedTree(
+                new = UnpositionedAnchoredTree(
                     id = "aa",
                     sentence = "tee state",
                     nodes = EntitySet(
@@ -1061,7 +1061,7 @@ class ContentStateTest {
                 plots = listOf(
                     UnpositionedPlot(
                         trees = EntitySet(
-                            UnpositionedTree(
+                            UnpositionedAnchoredTree(
                                 id = "aa",
                                 sentence = "tree state",
                                 nodes = EntitySet(
@@ -1082,7 +1082,7 @@ class ContentStateTest {
                                 ),
                                 coordsInPlot = CoordsInPlot(0.0, 0.0),
                             ),
-                            UnpositionedTree(
+                            UnpositionedAnchoredTree(
                                 id = "zz",
                                 sentence = "",
                                 nodes = EntitySet(
@@ -1097,7 +1097,7 @@ class ContentStateTest {
             ),
             newUndoableAction =
             TreeAdded(
-                plotIndex = 0, newTree = UnpositionedTree(
+                plotIndex = 0, newTree = UnpositionedAnchoredTree(
                     id = "zz",
                     sentence = "",
                     nodes = EntitySet(
@@ -1124,7 +1124,7 @@ class ContentStateTest {
                 plots = listOf(
                     UnpositionedPlot(
                         trees = EntitySet(
-                            UnpositionedTree(
+                            UnpositionedAnchoredTree(
                                 id = "aa",
                                 sentence = "tree state",
                                 nodes = EntitySet(
@@ -1145,7 +1145,7 @@ class ContentStateTest {
                                 ),
                                 coordsInPlot = CoordsInPlot(0.0, 0.0),
                             ),
-                            UnpositionedTree(
+                            UnpositionedAnchoredTree(
                                 id = "zz",
                                 sentence = "nodes rock",
                                 nodes = EntitySet(
@@ -1164,7 +1164,7 @@ class ContentStateTest {
             ),
             newUndoableAction =
             TreeAdded(
-                plotIndex = 0, newTree = UnpositionedTree(
+                plotIndex = 0, newTree = UnpositionedAnchoredTree(
                     id = "zz",
                     sentence = "nodes rock",
                     nodes = EntitySet(
@@ -1195,7 +1195,7 @@ class ContentStateTest {
                 plots = listOf(
                     UnpositionedPlot(
                         trees = EntitySet(
-                            UnpositionedTree(
+                            UnpositionedAnchoredTree(
                                 id = "aa",
                                 sentence = "nodes rock",
                                 nodes = EntitySet(
@@ -1215,7 +1215,7 @@ class ContentStateTest {
             ),
             newUndoableAction =
             TreeChanged(
-                plotIndex = 0, old = UnpositionedTree(
+                plotIndex = 0, old = UnpositionedAnchoredTree(
                     id = "aa",
                     sentence = "tree state",
                     nodes = EntitySet(
@@ -1235,7 +1235,7 @@ class ContentStateTest {
                         ),
                     ),
                     coordsInPlot = CoordsInPlot(0.0, 0.0),
-                ), new = UnpositionedTree(
+                ), new = UnpositionedAnchoredTree(
                     id = "aa",
                     sentence = "nodes rock",
                     nodes = EntitySet(
@@ -1258,7 +1258,7 @@ class ContentStateTest {
                 plots = listOf(
                     UnpositionedPlot(
                         trees = EntitySet(
-                            UnpositionedTree(
+                            UnpositionedAnchoredTree(
                                 id = "zz",
                                 sentence = "nodes rock",
                                 nodes = EntitySet(
@@ -1286,7 +1286,7 @@ class ContentStateTest {
                 )
             ),
             newUndoableAction = TreeDeleted(
-                plotIndex = 0, removedTree = UnpositionedTree(
+                plotIndex = 0, removedTree = UnpositionedAnchoredTree(
                     id = "aa",
                     sentence = "tree state",
                     nodes = EntitySet(

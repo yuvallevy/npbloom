@@ -3,12 +3,12 @@
 package space.yuvalinguist.npbloom.ui
 
 import space.yuvalinguist.npbloom.content.StringSlice
-import space.yuvalinguist.npbloom.content.positioned.PositionedTree
+import space.yuvalinguist.npbloom.content.positioned.PositionedAnchoredTree
 import space.yuvalinguist.npbloom.content.positioned.StrWidthFunc
 
 @JsExport
 @JsName("getNodeCreationTriggers")
-fun PositionedTree.getNodeCreationTriggersAsArray(
+fun PositionedAnchoredTree.getNodeCreationTriggersAsArray(
     strWidthFunc: StrWidthFunc,
     selectionInPlot: SelectionInPlot,
 ): Array<NodeCreationTrigger> =

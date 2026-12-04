@@ -4,8 +4,8 @@ import space.yuvalinguist.npbloom.content.EntitySet
 import space.yuvalinguist.npbloom.content.StringSlice
 import kotlin.test.*
 
-class PositionedTreeTest {
-    private val tree = PositionedTree(
+class PositionedAnchoredTreeTest {
+    private val tree = PositionedAnchoredTree(
         id = "218qL3a",
         sentence = "Noun verbs very adverbly.",
         nodes = EntitySet(
@@ -21,7 +21,7 @@ class PositionedTreeTest {
         width = 104.0,
     )
 
-    private val treeWithoutSNode = PositionedTree(
+    private val treeWithoutSNode = PositionedAnchoredTree(
         id = "218qL3a",
         sentence = "Noun verbs very adverbly.",
         nodes = EntitySet(
@@ -36,7 +36,7 @@ class PositionedTreeTest {
         width = 104.0,
     )
 
-    private val treeWithoutVPNodeAndConnections = PositionedTree(
+    private val treeWithoutVPNodeAndConnections = PositionedAnchoredTree(
         id = "218qL3a",
         sentence = "Noun verbs very adverbly.",
         nodes = EntitySet(

@@ -1,7 +1,7 @@
 import { Id, NodeLabel } from '../types';
 import {
   AddNodeBySelection, calculateNodeCenterOnPlot, CoordsInClient, generateNodeId, coordsInPlotToCoordsInClient,
-  PositionedTree, SelectParentNodes, SetEditedNodeLabel, StopEditing
+  PositionedAnchoredTree, SelectParentNodes, SetEditedNodeLabel, StopEditing
 } from 'npbloom-core';
 import { useState } from 'react';
 import './LabelNodeEditor.scss';
@@ -18,7 +18,7 @@ interface LabelNodeEditorInputProps {
 }
 
 interface LabelNodeEditorProps {
-  tree: PositionedTree;
+  tree: PositionedAnchoredTree;
   nodeId: Id;
 }
 

@@ -14,7 +14,7 @@ import kotlin.js.JsName
 
 @JsExport
 @Serializable
-data class UnpositionedTree(
+data class UnpositionedAnchoredTree(
     @SerialName("i") override val id: Id,
     @SerialName("s") override val sentence: Sentence,
     @SerialName("n") val nodes: EntitySet<UnpositionedNode>,
@@ -56,40 +56,40 @@ data class UnpositionedTree(
     /**
      * Inserts the given node into the tree, assigning it the given ID.
      */
-    internal fun insertNode(node: InsertedNode): UnpositionedTree =
+    internal fun insertNode(node: InsertedNode): UnpositionedAnchoredTree =
         copy(nodes = nodes.insertNode(node))
 
     /**
      * Transforms the node with the given ID using the given transform function
      * at any point in the given tree.
      */
-    internal fun transformNode(nodeId: Id, transformFunc: NodeTransformFunc): UnpositionedTree =
+    internal fun transformNode(nodeId: Id, transformFunc: NodeTransformFunc): UnpositionedAnchoredTree =
         copy(nodes = nodes.transformNodes(setOf(nodeId), transformFunc))
 
     /**
      * Transforms the nodes with the given IDs using the given transform function
      * at any point in the given tree.
      */
-    internal fun transformNodes(nodeIds: Set<Id>, transformFunc: NodeTransformFunc): UnpositionedTree =
+    internal fun transformNodes(nodeIds: Set<Id>, transformFunc: NodeTransformFunc): UnpositionedAnchoredTree =
         copy(nodes = nodes.transformNodes(nodeIds, transformFunc))
 
     /**
      * Transforms the children of the nodes with the given IDs using the given transform function
      * at any point in the given tree.
      */
-    internal fun transformChildrenOfNodes(nodeIds: Set<Id>, transformFunc: NodeTransformFunc): UnpositionedTree =
+    internal fun transformChildrenOfNodes(nodeIds: Set<Id>, transformFunc: NodeTransformFunc): UnpositionedAnchoredTree =
         copy(nodes = nodes.transformNodes(getChildNodeIds(nodeIds), transformFunc))
 
     /**
      * Transforms all nodes in the given tree using the given transform function.
      */
-    internal fun transformAllNodes(transformFunc: NodeTransformFunc): UnpositionedTree =
+    internal fun transformAllNodes(transformFunc: NodeTransformFunc): UnpositionedAnchoredTree =
         copy(nodes = EntitySet(nodes.map(transformFunc)))
 
     /**
      * Deletes the nodes with the given IDs from the given tree.
      */
-    internal fun deleteNodes(nodeIds: Set<Id>): UnpositionedTree =
+    internal fun deleteNodes(nodeIds: Set<Id>): UnpositionedAnchoredTree =
         copy(nodes = nodes.deleteNodes(nodeIds))
 
     /**
@@ -97,7 +97,7 @@ data class UnpositionedTree(
      * If any of the nodes to be adopted is already a child of another node, that relationship is severed first.
      * If any node ends up without children after the change, it becomes stranded.
      */
-    internal fun adoptNodes(adoptingNodeId: Id, adoptedNodeIds: Set<Id>): UnpositionedTree =
+    internal fun adoptNodes(adoptingNodeId: Id, adoptedNodeIds: Set<Id>): UnpositionedAnchoredTree =
         if (adoptingNodeId in adoptedNodeIds) this  // can't adopt yourself
         else {
             val treeWithoutExistingConnections =
@@ -116,7 +116,7 @@ data class UnpositionedTree(
      * Cuts parent-child relationships between the given parent node and child nodes.
      * If any node ends up without children after the change, it becomes stranded.
      */
-    internal fun disownNodes(disowningNodeId: Id, disownedNodeIds: Set<Id>): UnpositionedTree =
+    internal fun disownNodes(disowningNodeId: Id, disownedNodeIds: Set<Id>): UnpositionedAnchoredTree =
         if (disowningNodeId in disownedNodeIds) this  // can't disown yourself
         else transformNode(disowningNodeId) { node -> nodes.unassignAsChildren(disownedNodeIds, node) }
 
@@ -195,7 +195,7 @@ data class UnpositionedTree(
         return null
     }
 
-    fun regenerateNodeIds(): UnpositionedTree {
+    fun regenerateNodeIds(): UnpositionedAnchoredTree {
         val newNodeIds = nodeIds.associateWith { generateNodeId() }
         return transformAllNodes {
             if (it is UnpositionedBranchingNode)

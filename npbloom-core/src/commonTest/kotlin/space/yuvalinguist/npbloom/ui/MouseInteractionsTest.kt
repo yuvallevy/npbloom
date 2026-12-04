@@ -8,7 +8,7 @@ import space.yuvalinguist.npbloom.content.unpositioned.NodeBoundEnclosureShape
 import space.yuvalinguist.npbloom.content.unpositioned.TreeCoordsOffset
 import space.yuvalinguist.npbloom.content.unpositioned.UnpositionedPlot
 import space.yuvalinguist.npbloom.content.unpositioned.UnpositionedTerminalNode
-import space.yuvalinguist.npbloom.content.unpositioned.UnpositionedTree
+import space.yuvalinguist.npbloom.content.unpositioned.UnpositionedAnchoredTree
 import space.yuvalinguist.npbloom.mockStrWidth
 import kotlin.test.Test
 import kotlin.test.assertIs
@@ -18,7 +18,7 @@ class MouseInteractionsTest {
         ::mockStrWidth,
         UnpositionedPlot(
             trees = EntitySet(
-                UnpositionedTree(
+                UnpositionedAnchoredTree(
                     id = "tree1",
                     sentence = "Noun verbs.",
                     nodes = EntitySet(

@@ -116,7 +116,7 @@ private fun UnpositionedNode.shiftNodeSliceAfterChange(oldSelection: StringSlice
     return UnpositionedTerminalNode(id, label, offset, newSlice, triangle)
 }
 
-private fun UnpositionedTree.shiftStrikethroughsAfterChange(oldSelection: StringSlice, shiftBy: Int): UnpositionedTree {
+private fun UnpositionedAnchoredTree.shiftStrikethroughsAfterChange(oldSelection: StringSlice, shiftBy: Int): UnpositionedAnchoredTree {
     if (strikethroughs.isEmpty() || shiftBy == 0) return this
 
     val newStrikethroughs = strikethroughs.map { slice ->
@@ -124,7 +124,7 @@ private fun UnpositionedTree.shiftStrikethroughsAfterChange(oldSelection: String
         else slice.shiftAfterChange(oldSelection, shiftBy)
     }
 
-    return UnpositionedTree(id, sentence, nodes, newStrikethroughs, coordsInPlot)
+    return UnpositionedAnchoredTree(id, sentence, nodes, newStrikethroughs, coordsInPlot)
 }
 
 /**
@@ -134,8 +134,8 @@ private fun UnpositionedTree.shiftStrikethroughsAfterChange(oldSelection: String
  * @param oldSelection The selection before the change was made.
  *   This is used to determine how exactly node ranges should change.
  */
-internal fun UnpositionedTree.handleLocalSentenceChange(newSentence: Sentence, oldSelection: StringSlice) =
-    UnpositionedTree(id, newSentence, nodes, strikethroughs, coordsInPlot)
+internal fun UnpositionedAnchoredTree.handleLocalSentenceChange(newSentence: Sentence, oldSelection: StringSlice) =
+    UnpositionedAnchoredTree(id, newSentence, nodes, strikethroughs, coordsInPlot)
         .shiftStrikethroughsAfterChange(oldSelection, newSentence.length - sentence.length)
         .transformAllNodes {
             it.shiftNodeSliceAfterChange(oldSelection, newSentence.length - sentence.length)

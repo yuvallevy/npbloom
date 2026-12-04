@@ -9,7 +9,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class EditNodesTest {
-    private val tree = UnpositionedTree(
+    private val tree = UnpositionedAnchoredTree(
         id = "pq6dLbe",
         "The dog jumped.",
         EntitySet(

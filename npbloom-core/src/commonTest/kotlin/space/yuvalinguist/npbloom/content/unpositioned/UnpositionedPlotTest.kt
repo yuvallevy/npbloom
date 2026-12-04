@@ -10,7 +10,7 @@ import kotlin.test.*
 class UnpositionedPlotTest {
     private val plot = UnpositionedPlot(
         trees = EntitySet(
-            UnpositionedTree(
+            UnpositionedAnchoredTree(
                 id = "cleo",
                 sentence = "Cleo laughed.",
                 nodes = EntitySet(
@@ -21,7 +21,7 @@ class UnpositionedPlotTest {
                 ),
                 coordsInPlot = CoordsInPlot.ZERO,
             ),
-            UnpositionedTree(
+            UnpositionedAnchoredTree(
                 id = "alex",
                 sentence = "Alex baked cookies.",
                 nodes = EntitySet(
@@ -56,7 +56,7 @@ class UnpositionedPlotTest {
     @Test
     fun treeById() =
         assertEquals(
-            UnpositionedTree(
+            UnpositionedAnchoredTree(
                 id = "alex",
                 sentence = "Alex baked cookies.",
                 nodes = EntitySet(
@@ -100,7 +100,7 @@ class UnpositionedPlotTest {
         assertEquals(
             UnpositionedPlot(
                 trees = EntitySet(
-                    UnpositionedTree(
+                    UnpositionedAnchoredTree(
                         id = "cleo",
                         sentence = "Cleo laughed.",
                         nodes = EntitySet(
@@ -111,7 +111,7 @@ class UnpositionedPlotTest {
                         ),
                         coordsInPlot = CoordsInPlot.ZERO,
                     ),
-                    UnpositionedTree(
+                    UnpositionedAnchoredTree(
                         id = "alex",
                         sentence = "Alex baked cookies.",
                         nodes = EntitySet(
@@ -127,7 +127,7 @@ class UnpositionedPlotTest {
                 ),
             ),
             plot.setTree(
-                UnpositionedTree(
+                UnpositionedAnchoredTree(
                     id = "alex",
                     sentence = "Alex baked cookies.",
                     nodes = EntitySet(
@@ -148,7 +148,7 @@ class UnpositionedPlotTest {
         assertEquals(
             UnpositionedPlot(
                 trees = EntitySet(
-                    UnpositionedTree(
+                    UnpositionedAnchoredTree(
                         id = "alex",
                         sentence = "Alex baked cookies.",
                         nodes = EntitySet(
@@ -224,7 +224,7 @@ class UnpositionedPlotTest {
     fun transformNodesInMultipleTrees() = assertEquals(
         UnpositionedPlot(
             trees = EntitySet(
-                UnpositionedTree(
+                UnpositionedAnchoredTree(
                     id = "cleo",
                     sentence = "Cleo laughed.",
                     nodes = EntitySet(
@@ -235,7 +235,7 @@ class UnpositionedPlotTest {
                     ),
                     coordsInPlot = CoordsInPlot.ZERO,
                 ),
-                UnpositionedTree(
+                UnpositionedAnchoredTree(
                     id = "alex",
                     sentence = "Alex baked cookies.",
                     nodes = EntitySet(
@@ -260,7 +260,7 @@ class UnpositionedPlotTest {
     fun deleteNodesInMultipleTrees() = assertEquals(
         UnpositionedPlot(
             trees = EntitySet(
-                UnpositionedTree(
+                UnpositionedAnchoredTree(
                     id = "cleo",
                     sentence = "Cleo laughed.",
                     nodes = EntitySet(
@@ -269,7 +269,7 @@ class UnpositionedPlotTest {
                     ),
                     coordsInPlot = CoordsInPlot(0.0, 0.0),
                 ),
-                UnpositionedTree(
+                UnpositionedAnchoredTree(
                     id = "alex",
                     sentence = "Alex baked cookies.",
                     nodes = EntitySet(
@@ -297,7 +297,7 @@ class UnpositionedPlotTest {
     fun transformTrees() = assertEquals(
         UnpositionedPlot(
             trees = EntitySet(
-                UnpositionedTree(
+                UnpositionedAnchoredTree(
                     id = "cleo",
                     sentence = "Cleo laughed.",
                     nodes = EntitySet(
@@ -308,7 +308,7 @@ class UnpositionedPlotTest {
                     ),
                     coordsInPlot = CoordsInPlot.ZERO,
                 ),
-                UnpositionedTree(
+                UnpositionedAnchoredTree(
                     id = "alex",
                     sentence = "Alex baked cookies.",
                     nodes = EntitySet(
@@ -333,7 +333,7 @@ class UnpositionedPlotTest {
     fun deleteTrees() = assertEquals(
         UnpositionedPlot(
             trees = EntitySet(
-                UnpositionedTree(
+                UnpositionedAnchoredTree(
                     id = "cleo",
                     sentence = "Cleo laughed.",
                     nodes = EntitySet(

@@ -81,7 +81,7 @@ internal fun determineTerminalNodeTriangleRange(
 
 internal fun determineStrandedNodePosition(
     strWidthFunc: StrWidthFunc,
-    unpositionedTree: UnpositionedTree,
+    unpositionedTree: UnpositionedAnchoredTree,
     node: UnpositionedStrandedNode
 ): CoordsInTree = when (node) {
     is UnpositionedFormerlyTerminalNode -> {  // Node was terminal - determine its position based on its slice
@@ -111,7 +111,7 @@ internal fun determineStrandedNodePosition(
 internal fun applyNodePosition(
     alreadyPositionedNodes: EntitySet<PositionedNode>,
     strWidthFunc: StrWidthFunc,
-    unpositionedTree: UnpositionedTree,
+    unpositionedTree: UnpositionedAnchoredTree,
     node: UnpositionedNode,
 ): PositionedNode = when (node) {
     is UnpositionedBranchingNode ->
@@ -149,7 +149,7 @@ internal fun applyNodePosition(
  */
 internal tailrec fun applyNodePositions(
     nodes: EntitySet<UnpositionedNode>,
-    unpositionedTree: UnpositionedTree,
+    unpositionedTree: UnpositionedAnchoredTree,
     strWidthFunc: StrWidthFunc,
     alreadyPositionedNodes: EntitySet<PositionedNode> = EntitySet(),
 ): EntitySet<PositionedNode> {
@@ -199,8 +199,8 @@ internal tailrec fun applyNodePositions(
 /**
  * Returns a copy of the given tree with positions for all nodes.
  */
-internal fun applyNodePositionsToTree(strWidthFunc: StrWidthFunc, tree: UnpositionedTree): PositionedTree =
-    PositionedTree(
+internal fun applyNodePositionsToTree(strWidthFunc: StrWidthFunc, tree: UnpositionedAnchoredTree): PositionedAnchoredTree =
+    PositionedAnchoredTree(
         id = tree.id,
         sentence = tree.sentence,
         nodes = applyNodePositions(tree.nodes, tree, strWidthFunc),
@@ -217,7 +217,7 @@ internal fun applyNodePositionsToTree(strWidthFunc: StrWidthFunc, tree: Unpositi
  * Node-bound shapes get their bounds from their anchor node; if the anchor no longer exists, returns null.
  */
 internal fun applyPositionToShape(
-    positionedTrees: EntitySet<PositionedTree>,
+    positionedTrees: EntitySet<PositionedAnchoredTree>,
     shape: PersistentPlotShape,
 ): DrawablePlotShape? = when (shape) {
     // Free-standing shapes are already drawable as-is
@@ -261,5 +261,5 @@ fun applyNodePositionsToPlot(strWidthFunc: StrWidthFunc, plot: UnpositionedPlot)
 /**
  * Receives an array of node IDs in the given tree and returns them sorted by X-coordinate.
  */
-internal fun sortNodesByXCoord(strWidthFunc: StrWidthFunc, tree: UnpositionedTree, nodeIds: Set<Id>): List<Id> =
+internal fun sortNodesByXCoord(strWidthFunc: StrWidthFunc, tree: UnpositionedAnchoredTree, nodeIds: Set<Id>): List<Id> =
     applyNodePositionsToTree(strWidthFunc, tree).sortNodesByXCoord(nodeIds)

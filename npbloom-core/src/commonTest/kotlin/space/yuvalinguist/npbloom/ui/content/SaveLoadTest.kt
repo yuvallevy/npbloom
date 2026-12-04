@@ -18,7 +18,7 @@ class SaveLoadTest {
         listOf(
             UnpositionedPlot(
                 trees = EntitySet(
-                    UnpositionedTree(
+                    UnpositionedAnchoredTree(
                         id = "cleo",
                         sentence = "Cleo laughed.",
                         nodes = EntitySet(
@@ -35,7 +35,7 @@ class SaveLoadTest {
                         ),
                         coordsInPlot = CoordsInPlot.ZERO,
                     ),
-                    UnpositionedTree(
+                    UnpositionedAnchoredTree(
                         id = "alex",
                         sentence = "Alex baked cookies.",
                         nodes = EntitySet(
@@ -99,7 +99,7 @@ class SaveLoadTest {
         listOf(
             UnpositionedPlot(
                 trees = EntitySet(
-                    UnpositionedTree(
+                    UnpositionedAnchoredTree(
                         id = "cleo",
                         sentence = "Cleo laughed.",
                         nodes = EntitySet(

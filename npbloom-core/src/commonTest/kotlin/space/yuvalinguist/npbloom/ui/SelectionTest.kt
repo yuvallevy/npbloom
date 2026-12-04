@@ -13,7 +13,7 @@ import kotlin.test.assertTrue
 class SelectionTest {
     private val plot = UnpositionedPlot(
         trees = EntitySet(
-            UnpositionedTree(
+            UnpositionedAnchoredTree(
                 id = "YC38BV4q",
                 sentence = "Alex baked cookies.",
                 nodes = EntitySet(
@@ -28,7 +28,7 @@ class SelectionTest {
 
     private val positionedPlot = PositionedPlot(
         trees = EntitySet(
-            PositionedTree(
+            PositionedAnchoredTree(
                 id = "YC38BV4q",
                 sentence = "Alex baked cookies.",
                 nodes = EntitySet(

@@ -6,8 +6,8 @@ import space.yuvalinguist.npbloom.content.StringSlice
 import space.yuvalinguist.npbloom.content.positioned.CoordsInPlot
 import kotlin.test.*
 
-class UnpositionedTreeTest {
-    private val tree = UnpositionedTree(
+class UnpositionedAnchoredTreeTest {
+    private val tree = UnpositionedAnchoredTree(
         id = "ia9iV",
         sentence = "Noun verbed.",
         nodes = EntitySet(
@@ -19,7 +19,7 @@ class UnpositionedTreeTest {
         coordsInPlot = CoordsInPlot.ZERO,
     )
 
-    private val treeWithoutTopLevelTerminalNode = UnpositionedTree(
+    private val treeWithoutTopLevelTerminalNode = UnpositionedAnchoredTree(
         id = "ia9iV",
         sentence = "Noun verbed.",
         nodes = EntitySet(
@@ -30,7 +30,7 @@ class UnpositionedTreeTest {
         coordsInPlot = CoordsInPlot.ZERO,
     )
 
-    private val treeWithoutTopLevelBranchingNode = UnpositionedTree(
+    private val treeWithoutTopLevelBranchingNode = UnpositionedAnchoredTree(
         id = "ia9iV",
         sentence = "Noun verbed.",
         nodes = EntitySet(
@@ -41,7 +41,7 @@ class UnpositionedTreeTest {
         coordsInPlot = CoordsInPlot.ZERO,
     )
 
-    private val treeWithStrandedNode = UnpositionedTree(
+    private val treeWithStrandedNode = UnpositionedAnchoredTree(
         id = "Y43W8qV",
         sentence = "Noun verbed it.",
         nodes = EntitySet(
@@ -56,7 +56,7 @@ class UnpositionedTreeTest {
         coordsInPlot = CoordsInPlot.ZERO,
     )
 
-    private val treeWithNodeMissingBranches = UnpositionedTree(
+    private val treeWithNodeMissingBranches = UnpositionedAnchoredTree(
         id = "VJsCdW",
         sentence = "Noun verbed and verbed.",
         nodes = EntitySet(
@@ -71,7 +71,7 @@ class UnpositionedTreeTest {
         coordsInPlot = CoordsInPlot.ZERO,
     )
 
-    private val treeWithTerminalBecomingBranching = UnpositionedTree(
+    private val treeWithTerminalBecomingBranching = UnpositionedAnchoredTree(
         id = "cQotq75p",
         sentence = "Noun verbed adverbly.",
         nodes = EntitySet(
@@ -93,7 +93,7 @@ class UnpositionedTreeTest {
     fun nodeCountZero() =
         assertEquals(
             0,
-            UnpositionedTree(id = "L18", sentence = "", nodes = EntitySet(), coordsInPlot = CoordsInPlot.ZERO).nodeCount
+            UnpositionedAnchoredTree(id = "L18", sentence = "", nodes = EntitySet(), coordsInPlot = CoordsInPlot.ZERO).nodeCount
         )
 
     @Test
@@ -107,7 +107,7 @@ class UnpositionedTreeTest {
     @Test
     fun hasNodesFalse() =
         assertFalse(
-            UnpositionedTree(
+            UnpositionedAnchoredTree(
                 id = "zif",
                 sentence = "",
                 nodes = EntitySet(),
@@ -140,7 +140,7 @@ class UnpositionedTreeTest {
     @Test
     fun setNode() =
         assertEquals(
-            UnpositionedTree(
+            UnpositionedAnchoredTree(
                 id = "ia9iV",
                 sentence = "Noun verbed.",
                 nodes = EntitySet(
@@ -158,7 +158,7 @@ class UnpositionedTreeTest {
     @Test
     fun removeNode() =
         assertEquals(
-            UnpositionedTree(
+            UnpositionedAnchoredTree(
                 id = "ia9iV",
                 sentence = "Noun verbed.",
                 nodes = EntitySet(
@@ -249,7 +249,7 @@ class UnpositionedTreeTest {
     @Test
     fun insertTopLevelTerminalNode() =
         assertEquals(
-            UnpositionedTree(
+            UnpositionedAnchoredTree(
                 id = "ia9iV",
                 sentence = "Noun verbed.",
                 nodes = EntitySet(
@@ -268,7 +268,7 @@ class UnpositionedTreeTest {
     @Test
     fun insertTopLevelTerminalNodeWithTriangle() =
         assertEquals(
-            UnpositionedTree(
+            UnpositionedAnchoredTree(
                 id = "ia9iV",
                 sentence = "Noun verbed.",
                 nodes = EntitySet(
@@ -287,7 +287,7 @@ class UnpositionedTreeTest {
     @Test
     fun insertTopLevelBranchingNodeWithChild() =
         assertEquals(
-            UnpositionedTree(
+            UnpositionedAnchoredTree(
                 id = "ia9iV",
                 sentence = "Noun verbed.",
                 nodes = EntitySet(
@@ -306,7 +306,7 @@ class UnpositionedTreeTest {
     @Test
     fun insertTopLevelBranchingNodeWithTwoChildren() =
         assertEquals(
-            UnpositionedTree(
+            UnpositionedAnchoredTree(
                 id = "ia9iV",
                 sentence = "Noun verbed.",
                 nodes = EntitySet(
@@ -325,7 +325,7 @@ class UnpositionedTreeTest {
     @Test
     fun insertBranchingNodeWithTerminalChild() =
         assertEquals(
-            UnpositionedTree(
+            UnpositionedAnchoredTree(
                 id = "ia9iV",
                 sentence = "Noun verbed.",
                 nodes = EntitySet(
@@ -345,7 +345,7 @@ class UnpositionedTreeTest {
     @Test
     fun insertBranchingNodeWithBranchingChild() =
         assertEquals(
-            UnpositionedTree(
+            UnpositionedAnchoredTree(
                 id = "ia9iV",
                 sentence = "Noun verbed.",
                 nodes = EntitySet(
@@ -365,7 +365,7 @@ class UnpositionedTreeTest {
     @Test
     fun insertBranchingNodeWithTwoChildren() =
         assertEquals(
-            UnpositionedTree(
+            UnpositionedAnchoredTree(
                 id = "ia9iV",
                 sentence = "Noun verbed.",
                 nodes = EntitySet(
@@ -385,7 +385,7 @@ class UnpositionedTreeTest {
     @Test
     fun setNodeLabel() =
         assertEquals(
-            UnpositionedTree(
+            UnpositionedAnchoredTree(
                 id = "ia9iV",
                 sentence = "Noun verbed.",
                 nodes = EntitySet(
@@ -402,7 +402,7 @@ class UnpositionedTreeTest {
     @Test
     fun setTrianglehoodOfTwoNodes() =
         assertEquals(
-            UnpositionedTree(
+            UnpositionedAnchoredTree(
                 id = "ia9iV",
                 sentence = "Noun verbed.",
                 nodes = EntitySet(
@@ -422,7 +422,7 @@ class UnpositionedTreeTest {
     @Test
     fun assignNodeAsChildOfBranching() =
         assertEquals(
-            UnpositionedTree(
+            UnpositionedAnchoredTree(
                 id = "VJsCdW",
                 sentence = "Noun verbed and verbed.",
                 nodes = EntitySet(
@@ -442,7 +442,7 @@ class UnpositionedTreeTest {
     @Test
     fun assignNodeAsChildOfTerminal() =
         assertEquals(
-            UnpositionedTree(
+            UnpositionedAnchoredTree(
                 id = "cQotq75p",
                 sentence = "Noun verbed adverbly.",
                 nodes = EntitySet(
@@ -462,7 +462,7 @@ class UnpositionedTreeTest {
     @Test
     fun assignNodeAsChildOfStranded() =
         assertEquals(
-            UnpositionedTree(
+            UnpositionedAnchoredTree(
                 id = "Y43W8qV",
                 sentence = "Noun verbed it.",
                 nodes = EntitySet(
@@ -481,7 +481,7 @@ class UnpositionedTreeTest {
     @Test
     fun assignTwoNodesAsChildrenOfBranching() =
         assertEquals(
-            UnpositionedTree(
+            UnpositionedAnchoredTree(
                 id = "VJsCdW",
                 sentence = "Noun verbed and verbed.",
                 nodes = EntitySet(
@@ -502,7 +502,7 @@ class UnpositionedTreeTest {
     @Test
     fun assignTwoNodesAsChildrenOfTerminal() =
         assertEquals(
-            UnpositionedTree(
+            UnpositionedAnchoredTree(
                 id = "cQotq75p",
                 sentence = "Noun verbed adverbly.",
                 nodes = EntitySet(
@@ -522,7 +522,7 @@ class UnpositionedTreeTest {
     @Test
     fun assignTwoNodesAsChildrenOfStranded() =
         assertEquals(
-            UnpositionedTree(
+            UnpositionedAnchoredTree(
                 id = "Y43W8qV",
                 sentence = "Noun verbed it.",
                 nodes = EntitySet(
@@ -541,7 +541,7 @@ class UnpositionedTreeTest {
     @Test
     fun notStrandedWhenDisowningIfChildrenLeft() =
         assertEquals(
-            UnpositionedTree(
+            UnpositionedAnchoredTree(
                 id = "ia9iV",
                 sentence = "Noun verbed.",
                 nodes = EntitySet(
@@ -558,7 +558,7 @@ class UnpositionedTreeTest {
     @Test
     fun strandedWhenDisowningIfOnlyChildDisowned() =
         assertEquals(
-            UnpositionedTree(
+            UnpositionedAnchoredTree(
                 id = "ia9iV",
                 sentence = "Noun verbed.",
                 nodes = EntitySet(
@@ -579,7 +579,7 @@ class UnpositionedTreeTest {
     @Test
     fun strandedWhenDisowningIfAllChildrenDisowned() =
         assertEquals(
-            UnpositionedTree(
+            UnpositionedAnchoredTree(
                 id = "ia9iV",
                 sentence = "Noun verbed.",
                 nodes = EntitySet(
@@ -602,7 +602,7 @@ class UnpositionedTreeTest {
     @Test
     fun removeExistingConnectionWhenAdopting() =
         assertEquals(
-            UnpositionedTree(
+            UnpositionedAnchoredTree(
                 id = "ia9iV",
                 sentence = "Noun verbed.",
                 nodes = EntitySet(
@@ -623,7 +623,7 @@ class UnpositionedTreeTest {
     @Test
     fun changeAllNodes() =
         assertEquals(
-            UnpositionedTree(
+            UnpositionedAnchoredTree(
                 id = "ia9iV",
                 sentence = "Noun verbed.",
                 nodes = EntitySet(
@@ -640,7 +640,7 @@ class UnpositionedTreeTest {
     @Test
     fun deleteTopLevel() =
         assertEquals(
-            UnpositionedTree(
+            UnpositionedAnchoredTree(
                 id = "ia9iV",
                 sentence = "Noun verbed.",
                 nodes = EntitySet(
@@ -656,7 +656,7 @@ class UnpositionedTreeTest {
     @Test
     fun deleteBranching() =
         assertEquals(
-            UnpositionedTree(
+            UnpositionedAnchoredTree(
                 id = "ia9iV",
                 sentence = "Noun verbed.",
                 nodes = EntitySet(
@@ -672,7 +672,7 @@ class UnpositionedTreeTest {
     @Test
     fun deleteTerminal() =
         assertEquals(
-            UnpositionedTree(
+            UnpositionedAnchoredTree(
                 id = "ia9iV",
                 sentence = "Noun verbed.",
                 nodes = EntitySet(
@@ -688,7 +688,7 @@ class UnpositionedTreeTest {
     @Test
     fun deleteParentAndChild() =
         assertEquals(
-            UnpositionedTree(
+            UnpositionedAnchoredTree(
                 id = "ia9iV",
                 sentence = "Noun verbed.",
                 nodes = EntitySet(
@@ -703,7 +703,7 @@ class UnpositionedTreeTest {
     @Test
     fun deleteAncestorAndDescendant() =
         assertEquals(
-            UnpositionedTree(
+            UnpositionedAnchoredTree(
                 id = "ia9iV",
                 sentence = "Noun verbed.",
                 nodes = EntitySet(
@@ -722,7 +722,7 @@ class UnpositionedTreeTest {
     @Test
     fun deleteUnrelatedNodes() =
         assertEquals(
-            UnpositionedTree(
+            UnpositionedAnchoredTree(
                 id = "ia9iV",
                 sentence = "Noun verbed.",
                 nodes = EntitySet(
@@ -741,7 +741,7 @@ class UnpositionedTreeTest {
     @Test
     fun strandedWhenChildrenGone() =
         assertEquals(
-            UnpositionedTree(
+            UnpositionedAnchoredTree(
                 id = "ia9iV",
                 sentence = "Noun verbed.",
                 nodes = EntitySet(

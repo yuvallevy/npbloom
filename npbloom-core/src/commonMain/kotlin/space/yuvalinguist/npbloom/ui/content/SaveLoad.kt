@@ -7,7 +7,7 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.cbor.*
 import kotlinx.serialization.decodeFromByteArray
 import kotlinx.serialization.encodeToByteArray
-import space.yuvalinguist.npbloom.content.unpositioned.UnpositionedTree
+import space.yuvalinguist.npbloom.content.unpositioned.UnpositionedAnchoredTree
 import kotlin.js.ExperimentalJsExport
 import kotlin.js.JsExport
 import kotlin.js.JsName
@@ -38,7 +38,7 @@ fun FileContents.toByteArray() =
 
 @JsExport
 @JsName("treeToByteArray")
-fun UnpositionedTree.toByteArray() =
+fun UnpositionedAnchoredTree.toByteArray() =
     treeMagicNumber + formatVersion + cbor.encodeToByteArray(this)
 
 private fun formatVersionIsRecognized(fileFormatVersion: ByteArray) =
@@ -67,7 +67,7 @@ fun FileContents.Companion.fromByteArray(byteArray: ByteArray): FileContents {
     }
 }
 
-fun UnpositionedTree.Companion.fromByteArray(byteArray: ByteArray): UnpositionedTree {
+fun UnpositionedAnchoredTree.Companion.fromByteArray(byteArray: ByteArray): UnpositionedAnchoredTree {
     if (!byteArray.sliceArray(treeMagicNumber.indices).contentEquals(treeMagicNumber)) error("This is not an NPBloom tree")
     val fileFormatVersion = byteArray.sliceArray(treeMagicNumber.size until treeMagicNumber.size + formatVersion.size)
     if (!formatVersionIsRecognized(fileFormatVersion))

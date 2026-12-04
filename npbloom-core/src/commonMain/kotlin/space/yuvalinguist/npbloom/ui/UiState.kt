@@ -5,7 +5,7 @@ package space.yuvalinguist.npbloom.ui
 
 import space.yuvalinguist.npbloom.content.*
 import space.yuvalinguist.npbloom.content.conversion.parseLbn
-import space.yuvalinguist.npbloom.content.conversion.toUnpositionedTree
+import space.yuvalinguist.npbloom.content.conversion.toUnpositionedAnchoredTree
 import space.yuvalinguist.npbloom.content.positioned.CoordsInPlot
 import space.yuvalinguist.npbloom.content.positioned.StrWidthFunc
 import space.yuvalinguist.npbloom.content.positioned.sortNodesByXCoord
@@ -56,7 +56,7 @@ enum class ChildNodeSide { Left, Right, Center }
 @JsExport class RemoveTree(val treeId: Id) : UiAction
 @JsExport class AddTreeFromLbn(val coordsInClient: CoordsInClient, val lbn: String) : UiAction
 @JsExport class SetTreeFromLbn(val treeId: Id, val lbn: String) : UiAction
-@JsExport class SetTree(val treeId: Id, val tree: UnpositionedTree) : UiAction
+@JsExport class SetTree(val treeId: Id, val tree: UnpositionedAnchoredTree) : UiAction
 @JsExport class Undo : UiAction
 @JsExport class Redo : UiAction
 @JsExport class LoadState(val uiState: UiState) : UiAction
@@ -536,7 +536,7 @@ fun uiReducer(state: UiState, action: UiAction, strWidthFunc: StrWidthFunc): UiS
         }
 
         is AddTreeFromLbn -> {
-            val (_, sentence, nodes) = parseLbn(action.lbn).toUnpositionedTree()
+            val (_, sentence, nodes) = parseLbn(action.lbn).toUnpositionedAnchoredTree()
             return state.copy(
                 contentState = contentReducer(
                     state.contentState,
@@ -553,7 +553,7 @@ fun uiReducer(state: UiState, action: UiAction, strWidthFunc: StrWidthFunc): UiS
         }
 
         is SetTreeFromLbn -> {
-            val (_, sentence, nodes) = parseLbn(action.lbn).toUnpositionedTree()
+            val (_, sentence, nodes) = parseLbn(action.lbn).toUnpositionedAnchoredTree()
             return state.copy(
                 contentState = contentReducer(
                     state.contentState,

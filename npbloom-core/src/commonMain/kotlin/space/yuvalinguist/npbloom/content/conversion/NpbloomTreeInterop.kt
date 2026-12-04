@@ -13,7 +13,7 @@ import kotlin.js.JsExport
 
 private const val WORD_SEPARATOR = "   "  // This will be used to separate words in the resulting tree
 
-fun TopDownTreeNode.toUnpositionedTree(): UnpositionedTree {
+fun TopDownTreeNode.toUnpositionedAnchoredTree(): UnpositionedAnchoredTree {
     val topDownNodeList: List<Pair<TopDownTreeNode, Id>> =
         toNodeList().let { it zip it.map { generateNodeId() } }
 
@@ -44,7 +44,7 @@ fun TopDownTreeNode.toUnpositionedTree(): UnpositionedTree {
         }
     }
 
-    return UnpositionedTree(id = generateTreeId(), sentence = sentence.toString(), nodes = EntitySet(nodes))
+    return UnpositionedAnchoredTree(id = generateTreeId(), sentence = sentence.toString(), nodes = EntitySet(nodes))
 }
 
 fun TopDownTreeNode.toNodeList(): List<TopDownTreeNode> {
@@ -57,7 +57,7 @@ fun TopDownTreeNode.toNodeList(): List<TopDownTreeNode> {
     return nodes.toList()
 }
 
-private fun UnpositionedTree.toTopDownTreeNode(nodeId: Id): TopDownTreeNode =
+private fun UnpositionedAnchoredTree.toTopDownTreeNode(nodeId: Id): TopDownTreeNode =
     when (val node = nodes[nodeId]!!) {
         is UnpositionedTerminalNode -> TopDownTreeTerminalNode(
             node.label,
@@ -77,7 +77,7 @@ private fun UnpositionedTree.toTopDownTreeNode(nodeId: Id): TopDownTreeNode =
         else -> TopDownTreeTerminalNode(node.label, content = " ", triangle = false)
     }
 
-fun UnpositionedTree.toTopDownTree(): TopDownTreeNode {
+fun UnpositionedAnchoredTree.toTopDownTree(): TopDownTreeNode {
     // Find the root node, which is the node for which...
     val root = nodes.find { node ->
         // ...there is no branching node that has it as a child
@@ -89,4 +89,4 @@ fun UnpositionedTree.toTopDownTree(): TopDownTreeNode {
 }
 
 @JsExport
-fun treeToLbn(unpositionedTree: UnpositionedTree) = unpositionedTree.toTopDownTree().toLabelledBracketNotation()
+fun treeToLbn(unpositionedTree: UnpositionedAnchoredTree) = unpositionedTree.toTopDownTree().toLabelledBracketNotation()
