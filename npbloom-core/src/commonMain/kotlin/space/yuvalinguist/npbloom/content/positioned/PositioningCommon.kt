@@ -2,6 +2,8 @@
 
 package space.yuvalinguist.npbloom.content.positioned
 
+import space.yuvalinguist.npbloom.NodeTreeTypeMismatchException
+import space.yuvalinguist.npbloom.WrongTreeTypeException
 import space.yuvalinguist.npbloom.content.*
 import space.yuvalinguist.npbloom.content.unpositioned.*
 import space.yuvalinguist.npbloom.ui.NODE_AREA_HEIGHT
@@ -19,13 +21,6 @@ const val DEFAULT_NODE_LEVEL_DIFF = -40.0
 
 typealias StrWidthFunc = (str: String) -> Double
 
-internal fun sliceOffsetAndWidth(strWidthFunc: StrWidthFunc, sentence: Sentence, slice: StringSlice): Pair<Double, Double> {
-    val (sliceStart, sliceEndExclusive) = slice
-    val widthBeforeSlice = strWidthFunc(sentence.slice(0 until sliceStart))
-    val sliceWidth = strWidthFunc(sentence.slice(sliceStart until sliceEndExclusive))
-    return Pair(widthBeforeSlice, sliceWidth)
-}
-
 internal fun determineNaturalParentNodePosition(childNodePositions: Set<CoordsInTree>): CoordsInTree =
     // Branching nodes are positioned as follows:
     // X - average of all X positions of its direct descendants (regardless of any descendants further down the tree)
@@ -35,73 +30,18 @@ internal fun determineNaturalParentNodePosition(childNodePositions: Set<CoordsIn
         treeY = childNodePositions.minOf { it.treeY } + DEFAULT_NODE_LEVEL_DIFF
     )
 
-internal fun determineBranchingNodePosition(
+internal fun determineParentNodePosition(
     alreadyPositionedNodes: EntitySet<PositionedNode>,
-    node: UnpositionedBranchingNode,
+    node: UnpositionedNode,
 ): CoordsInTree {
-    val positionedChildNodes = alreadyPositionedNodes.filter { it.id in node.children }
+    val children = (node as? WithChildren)?.children ?: error("Node ${node.id} has no children to be positioned by")
+    val positionedChildNodes = alreadyPositionedNodes.filter { it.id in children }
     val naturalPosition =
         determineNaturalParentNodePosition(positionedChildNodes.map { it.position }.toSet())
     return CoordsInTree(
         treeX = naturalPosition.treeX + node.offset.dTreeX,
         treeY = naturalPosition.treeY + node.offset.dTreeY,
     )
-}
-
-internal fun determineTerminalNodePosition(
-    strWidthFunc: StrWidthFunc,
-    sentence: Sentence,
-    node: UnpositionedTerminalNode
-): CoordsInTree {
-    // Terminal nodes are positioned as follows:
-    // X - exact center of the assigned slice, as measured in pixels
-    // Y - a little above the slice if it is not a triangle node; a larger distance above the slice if it is
-    val (widthBeforeSlice, sliceWidth) = sliceOffsetAndWidth(strWidthFunc, sentence, node.slice)
-    return CoordsInTree(
-        treeX = widthBeforeSlice + (sliceWidth / 2) + node.offset.dTreeX,
-        treeY = (if (node.triangle) DEFAULT_TRIANGLE_NODE_Y else DEFAULT_TERMINAL_NODE_Y) + node.offset.dTreeY,
-    )
-}
-
-internal fun determineStringSliceXRange(
-    strWidthFunc: StrWidthFunc,
-    sentence: Sentence,
-    slice: StringSlice,
-): TreeXRange {
-    val (widthBeforeSlice, sliceWidth) = sliceOffsetAndWidth(strWidthFunc, sentence, slice)
-    return TreeXRange(widthBeforeSlice, widthBeforeSlice + sliceWidth)
-}
-
-internal fun determineTerminalNodeTriangleRange(
-    strWidthFunc: StrWidthFunc,
-    sentence: Sentence,
-    node: UnpositionedTerminalNode,
-): TreeXRange? =
-    if (node.triangle) determineStringSliceXRange(strWidthFunc, sentence, node.slice) else null
-
-internal fun determineStrandedNodePosition(
-    strWidthFunc: StrWidthFunc,
-    unpositionedTree: UnpositionedAnchoredTree,
-    node: UnpositionedStrandedNode
-): CoordsInTree = when (node) {
-    is UnpositionedFormerlyTerminalNode -> {  // Node was terminal - determine its position based on its slice
-        val (widthBeforeSlice, sliceWidth) = sliceOffsetAndWidth(strWidthFunc, unpositionedTree.sentence, node.formerSlice)
-        CoordsInTree(
-            treeX = widthBeforeSlice + (sliceWidth / 2) + node.offset.dTreeX,
-            treeY = (if (node.formerlyTriangle) DEFAULT_TRIANGLE_NODE_Y else DEFAULT_TERMINAL_NODE_Y) + node.offset.dTreeY,
-        )
-    }
-
-    is UnpositionedFormerlyBranchingNode -> {  // Node was branching - determine its position based on past children
-        val positionedChildNodes = applyNodePositions(node.formerDescendants, unpositionedTree, strWidthFunc)
-        CoordsInTree(
-            treeX = positionedChildNodes.map { it.position.treeX }.average() + node.offset.dTreeX,
-            treeY = positionedChildNodes.minOf { it.position.treeY } + DEFAULT_NODE_LEVEL_DIFF + node.offset.dTreeY,
-        )
-    }
-
-    is UnpositionedPlainStrandedNode ->  // Node was never anything other than stranded - just use its X and Y offset
-        CoordsInTree(treeX = node.offset.dTreeX, treeY = node.offset.dTreeY)
 }
 
 /**
@@ -111,38 +51,57 @@ internal fun determineStrandedNodePosition(
 internal fun applyNodePosition(
     alreadyPositionedNodes: EntitySet<PositionedNode>,
     strWidthFunc: StrWidthFunc,
-    unpositionedTree: UnpositionedAnchoredTree,
+    unpositionedTree: UnpositionedTreeBase,
     node: UnpositionedNode,
-): PositionedNode = when (node) {
-    is UnpositionedBranchingNode ->
-        // If a branching node is folded, it will be displayed as if it were a terminal node,
-        // so when positioning we simply use a terminal node as a stand-in
-        if (node.folded) {
-            val slice = unpositionedTree.findSlice(node.id) ?: throw IllegalStateException(
-                "Cannot fold ${node.label} node with ID ${node.id} because its slice cannot be determined"
-            )
-            val terminalNode = UnpositionedTerminalNode(
-                id = node.id, label = node.label, slice = slice, triangle = true, offset = node.offset,
-                folded = true, yAlignMode = node.yAlignMode,
-            )
-            applyNodePosition(alreadyPositionedNodes, strWidthFunc, unpositionedTree, terminalNode)
-        } else PositionedBranchingNode(
+): PositionedNode {
+    if (unpositionedTree is UnpositionedFloatingTree) {
+        if (node !is UnpositionedFloatingNode) error("Unexpected node type ${node::class} in floating tree")
+        // Leaf nodes are positioned separately (see applyNodePositionsFloating),
+        // so only nodes with children should reach this point
+        return PositionedFloatingNode(
             id = node.id, label = node.label, children = node.children, yAlignMode = node.yAlignMode,
-            position = determineBranchingNodePosition(alreadyPositionedNodes, node),
+            position = determineParentNodePosition(alreadyPositionedNodes, node),
+            triangle = determineFloatingNodeTriangleRange(alreadyPositionedNodes, strWidthFunc, node),
+        )
+    }
+
+    unpositionedTree as? UnpositionedAnchoredTree ?: throw WrongTreeTypeException(
+        treeId = unpositionedTree.id,
+        expectedType = UnpositionedAnchoredTree::class,
+        actualType = unpositionedTree::class
+    )
+
+    return when (node) {
+        is UnpositionedBranchingNode ->
+            // If a branching node is folded, it will be displayed as if it were a terminal node,
+            // so when positioning we simply use a terminal node as a stand-in
+            if (node.folded) {
+                val slice = unpositionedTree.findSlice(node.id) ?: throw IllegalStateException(
+                    "Cannot fold ${node.label} node with ID ${node.id} because its slice cannot be determined"
+                )
+                val terminalNode = UnpositionedTerminalNode(
+                    id = node.id, label = node.label, slice = slice, triangle = true, offset = node.offset,
+                    folded = true, yAlignMode = node.yAlignMode,
+                )
+                applyNodePosition(alreadyPositionedNodes, strWidthFunc, unpositionedTree, terminalNode)
+            } else PositionedBranchingNode(
+                id = node.id, label = node.label, children = node.children, yAlignMode = node.yAlignMode,
+                position = determineParentNodePosition(alreadyPositionedNodes, node),
+            )
+
+        is UnpositionedTerminalNode -> PositionedTerminalNode(
+            id = node.id, label = node.label, slice = node.slice, folded = node.folded, yAlignMode = node.yAlignMode,
+            triangle = determineTerminalNodeTriangleRange(strWidthFunc, unpositionedTree.sentence, node),
+            position = determineTerminalNodePosition(strWidthFunc, unpositionedTree.sentence, node),
         )
 
-    is UnpositionedTerminalNode -> PositionedTerminalNode(
-        id = node.id, label = node.label, slice = node.slice, folded = node.folded, yAlignMode = node.yAlignMode,
-        triangle = determineTerminalNodeTriangleRange(strWidthFunc, unpositionedTree.sentence, node),
-        position = determineTerminalNodePosition(strWidthFunc, unpositionedTree.sentence, node),
-    )
+        is UnpositionedStrandedNode -> PositionedStrandedNode(
+            id = node.id, label = node.label, yAlignMode = node.yAlignMode,
+            position = determineStrandedNodePosition(strWidthFunc, unpositionedTree, node),
+        )
 
-    is UnpositionedStrandedNode -> PositionedStrandedNode(
-        id = node.id, label = node.label, yAlignMode = node.yAlignMode,
-        position = determineStrandedNodePosition(strWidthFunc, unpositionedTree, node),
-    )
-
-    is UnpositionedFloatingNode -> error("Floating node in anchored tree")
+        is UnpositionedFloatingNode -> throw NodeTreeTypeMismatchException(node.id, node::class, unpositionedTree::class)
+    }
 }
 
 /**
@@ -151,18 +110,29 @@ internal fun applyNodePosition(
  */
 internal tailrec fun applyNodePositions(
     nodes: EntitySet<UnpositionedNode>,
-    unpositionedTree: UnpositionedAnchoredTree,
+    unpositionedTree: UnpositionedTreeBase,
     strWidthFunc: StrWidthFunc,
     alreadyPositionedNodes: EntitySet<PositionedNode> = EntitySet(),
 ): EntitySet<PositionedNode> {
     // If no unpositioned nodes are left, we're done
     if (nodes.isEmpty()) return alreadyPositionedNodes.mapToNewEntitySet { positionedNode ->
-        if (positionedNode.yAlignMode == YAlignMode.Top) {
+        // If this node has a YAlignMode other than the natural one for this tree type,
+        // we need to do extra repositioning based on its parents and siblings.
+        // Natural positioning for anchored trees is bottom-aligned; for floating trees, top-aligned.
+        if (unpositionedTree is UnpositionedAnchoredTree && positionedNode.yAlignMode == YAlignMode.Top ||
+            unpositionedTree is UnpositionedFloatingTree && positionedNode.yAlignMode == YAlignMode.Bottom) {
             val parent = alreadyPositionedNodes
-                .find { it is PositionedBranchingNode && positionedNode.id in it.children } as PositionedBranchingNode
+                .find { it is WithChildren && positionedNode.id in it.children } as? WithChildren
+            if (parent == null) return@mapToNewEntitySet positionedNode  // Not a child, nothing to do
+
             val siblings = (parent.children - positionedNode.id).mapNotNull { alreadyPositionedNodes[it] }
-            val minTreeY = siblings.minOf { it.position.treeY }
-            positionedNode.withPosition(positionedNode.position.treeX, minTreeY)
+            if (siblings.isEmpty()) return@mapToNewEntitySet positionedNode  // Only child, nothing to do
+
+            val commonTreeY = when (positionedNode.yAlignMode) {
+                YAlignMode.Top -> siblings.minOf { it.position.treeY }
+                YAlignMode.Bottom -> siblings.maxOf { it.position.treeY }
+            }
+            return@mapToNewEntitySet positionedNode.withPosition(positionedNode.position.treeX, commonTreeY)
         } else positionedNode
     }
 
@@ -176,9 +146,9 @@ internal tailrec fun applyNodePositions(
     // * Stranded nodes, which internally store the descendants or slice that they once had
     // * Branching nodes whose children all have known positions
     val nodesToPositionNow = nodes.filter { unpositionedNode ->
-        unpositionedNode !is UnpositionedBranchingNode ||
+        unpositionedNode !is WithChildren ||
                 unpositionedNode.children.all { it in alreadyPositionedNodes } ||
-                unpositionedNode.folded
+                (unpositionedNode is UnpositionedBranchingNode && unpositionedNode.folded)
     } - hiddenNodes
 
     // Assign positions to all the nodes we've determined to be ready for positioning
@@ -206,7 +176,12 @@ internal fun applyNodePositionsToTree(
     tree: UnpositionedTreeBase,
 ): PositionedTreeBase =
     when (tree) {
-        is UnpositionedFloatingTree -> TODO("positioning floating trees")
+        is UnpositionedFloatingTree -> PositionedFloatingTree(
+            id = tree.id,
+            nodes = applyNodePositionsFloating(tree, strWidthFunc),
+            roots = tree.roots,
+            position = CoordsInPlot(tree.coordsInPlot.plotX, tree.coordsInPlot.plotY),
+        )
 
         is UnpositionedAnchoredTree -> PositionedAnchoredTree(
             id = tree.id,

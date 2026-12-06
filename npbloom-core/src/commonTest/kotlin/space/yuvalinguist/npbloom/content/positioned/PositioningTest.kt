@@ -4,7 +4,17 @@ import space.yuvalinguist.npbloom.content.EntitySet
 import space.yuvalinguist.npbloom.content.NodeIndicatorInPlot
 import space.yuvalinguist.npbloom.content.StringSlice
 import space.yuvalinguist.npbloom.content.YAlignMode
-import space.yuvalinguist.npbloom.content.unpositioned.*
+import space.yuvalinguist.npbloom.content.unpositioned.EnclosureShape
+import space.yuvalinguist.npbloom.content.unpositioned.NodeBoundEnclosureShape
+import space.yuvalinguist.npbloom.content.unpositioned.ResolvedNodeBoundEnclosureShape
+import space.yuvalinguist.npbloom.content.unpositioned.TreeCoordsOffset
+import space.yuvalinguist.npbloom.content.unpositioned.UnpositionedAnchoredTree
+import space.yuvalinguist.npbloom.content.unpositioned.UnpositionedBranchingNode
+import space.yuvalinguist.npbloom.content.unpositioned.UnpositionedFloatingNode
+import space.yuvalinguist.npbloom.content.unpositioned.UnpositionedFloatingTree
+import space.yuvalinguist.npbloom.content.unpositioned.UnpositionedFormerlyBranchingNode
+import space.yuvalinguist.npbloom.content.unpositioned.UnpositionedPlot
+import space.yuvalinguist.npbloom.content.unpositioned.UnpositionedTerminalNode
 import space.yuvalinguist.npbloom.mockStrWidth
 import space.yuvalinguist.npbloom.ui.NODE_AREA_HEIGHT
 import space.yuvalinguist.npbloom.ui.NODE_AREA_RELATIVE_X
@@ -15,6 +25,7 @@ import space.yuvalinguist.npbloom.ui.NODE_ENCLOSURE_MARGIN_Y
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class PositioningTest {
     private val treeWithTerminalNodes = UnpositionedAnchoredTree(
@@ -155,11 +166,19 @@ class PositioningTest {
     fun sortNodesByXCoord() {
         assertEquals(
             listOf("a", "b"),
-            sortNodesByXCoord(::mockStrWidth, treeWithBranchingNodes, setOf("b", "a"))
+            sortNodesByXCoord(
+                ::mockStrWidth,
+                treeWithBranchingNodes,
+                setOf("b", "a")
+            )
         )
         assertEquals(
             listOf("a", "c"),
-            sortNodesByXCoord(::mockStrWidth, treeWithBranchingNodes, setOf("a", "c"))
+            sortNodesByXCoord(
+                ::mockStrWidth,
+                treeWithBranchingNodes,
+                setOf("a", "c")
+            )
         )
     }
 
@@ -204,9 +223,67 @@ class PositioningTest {
 
     @Test
     fun omitsNodeBoundEnclosureWithStaleAnchor() {
-        val shape = NodeBoundEnclosureShape(id = "e3", nodeIndicatorInPlot = NodeIndicatorInPlot("nonexistentTree", "x"))
+        val shape =
+            NodeBoundEnclosureShape(id = "e3", nodeIndicatorInPlot = NodeIndicatorInPlot("nonexistentTree", "x"))
         val plot = UnpositionedPlot(trees = EntitySet(treeWithTerminalNodes), shapes = EntitySet(shape))
         val result = applyNodePositionsToPlot(::mockStrWidth, plot)
         assertNull(result.shapes["e3"])
+    }
+
+    /** S(NP(Cleo), VP(laughed)), with the NP drawn as a triangle */
+    private val floatingTree = UnpositionedFloatingTree(
+        id = "floating",
+        nodes = EntitySet(
+            UnpositionedFloatingNode("s", "S", children = listOf("np", "vp")),
+            UnpositionedFloatingNode("np", "NP", children = listOf("cleo"), triangle = true),
+            UnpositionedFloatingNode("cleo", "Cleo"),
+            UnpositionedFloatingNode("vp", "VP", children = listOf("laughed")),
+            UnpositionedFloatingNode("laughed", "laughed"),
+        ),
+        roots = listOf("s"),
+    )
+
+    @Test
+    fun floatingLeavesProgressRightwardInOrder() {
+        val result = applyNodePositionsToTree(::mockStrWidth, floatingTree) as PositionedFloatingTree
+        assertTrue(result.node("cleo").position.treeX < result.node("laughed").position.treeX)
+        assertEquals("Cleo laughed", result.getSentence())
+    }
+
+    @Test
+    fun floatingParentsArePositionedFromChildren() {
+        val result = applyNodePositionsToTree(::mockStrWidth, floatingTree)
+        val np = result.node("np").position
+        val vp = result.node("vp").position
+        val s = result.node("s").position
+        assertEquals(result.node("cleo").position.treeX, np.treeX)
+        assertEquals(result.node("laughed").position.treeX, vp.treeX)
+        assertEquals((np.treeX + vp.treeX) / 2, s.treeX)
+        assertEquals(minOf(np.treeY, vp.treeY) + DEFAULT_NODE_LEVEL_DIFF, s.treeY)
+        assertEquals(result.node("cleo").position.treeY + DEFAULT_NODE_LEVEL_DIFF, np.treeY)
+    }
+
+    @Test
+    fun floatingRootsArePositionedInRootOrder() {
+        val tree = UnpositionedFloatingTree(
+            id = "floating",
+            nodes = EntitySet(UnpositionedFloatingNode("a", "first"), UnpositionedFloatingNode("b", "second")),
+            roots = listOf("b", "a"),
+        )
+        val result = applyNodePositionsToTree(::mockStrWidth, tree) as PositionedFloatingTree
+        assertTrue(result.node("b").position.treeX < result.node("a").position.treeX)
+        assertEquals("second first", result.getSentence())
+    }
+
+    @Test
+    fun floatingTriangleSpansLeafChildren() {
+        val result = applyNodePositionsToTree(::mockStrWidth, floatingTree)
+        val cleoX = result.node("cleo").position.treeX
+        val halfWidth = mockStrWidth("Cleo") / 2
+        assertEquals(
+            TreeXRange(cleoX - halfWidth, cleoX + halfWidth),
+            (result.node("np") as PositionedFloatingNode).triangle
+        )
+        assertNull((result.node("vp") as PositionedFloatingNode).triangle)
     }
 }
