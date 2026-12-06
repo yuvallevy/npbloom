@@ -6,6 +6,7 @@ import space.yuvalinguist.npbloom.NoSuchNodeException
 import space.yuvalinguist.npbloom.content.EntitySet
 import space.yuvalinguist.npbloom.content.Id
 import space.yuvalinguist.npbloom.content.WithId
+import space.yuvalinguist.npbloom.content.isNodeTopLevel
 import space.yuvalinguist.npbloom.ui.NODE_AREA_HEIGHT
 import kotlin.js.ExperimentalJsExport
 import kotlin.js.JsExport
@@ -53,7 +54,7 @@ sealed interface PositionedTreeBase : WithId {
      * Returns an ID map consisting of the top-level nodes in the given tree.
      */
     fun getTopLevelNodes(): EntitySet<PositionedNode> =
-        nodes.filter { isPositionedNodeTopLevel(nodes, it.id) }
+        nodes.filter { isNodeTopLevel(nodes, it.id) }
 
     /**
      * Receives a set of node IDs in the given tree and returns them sorted by X-coordinate.

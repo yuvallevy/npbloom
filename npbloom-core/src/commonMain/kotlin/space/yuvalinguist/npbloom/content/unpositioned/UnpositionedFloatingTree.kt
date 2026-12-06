@@ -30,7 +30,17 @@ data class UnpositionedFloatingTree(
 
     override fun withCoordsInPlot(newCoordsInPlot: CoordsInPlot) = copy(coordsInPlot = newCoordsInPlot)
 
-    override fun insertNode(node: InsertedNode) = TODO("insert floating node")
+    /**
+     * Inserts the given node into the tree.
+     * A new parent node takes the place of its children among the roots, and its children are ordered by leaf order.
+     * A new child node is added as the last child of its parent.
+     * A node with neither children nor a parent becomes the last root.
+     */
+    override fun insertNode(node: InsertedNode): UnpositionedFloatingTree {
+        require(node is InsertedFloatingNode) { "Cannot insert ${node::class.simpleName} into floating tree $id" }
+        val newNodes = nodes.insertNode(node)
+        return withNodes(newNodes.transformNodes(setOf(node.id)) { it as UnpositionedFloatingNode })
+    }
 
     /**
      * Creates parent-child relationships between the given parent node and child nodes.

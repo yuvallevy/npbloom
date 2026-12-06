@@ -15,7 +15,7 @@ import {
   formatSubscriptInString,
   generateNodeId,
   getNodeCreationTriggers,
-  isPositionedNodeTopLevel,
+  isNodeTopLevel,
   NodeCreationTrigger,
   NodeIndicatorInPlot,
   NodeSelectionInPlot,
@@ -178,7 +178,7 @@ const renderNode = (
       fill="transparent"
       stroke="none"
     />
-    {(isPositionedNodeTopLevel(allNodes, nodeId) || node.label) && <text
+    {(isNodeTopLevel(allNodes, nodeId) || node.label) && <text
       x={node.position.treeX}
       y={node.position.treeY}
       fill="#000"

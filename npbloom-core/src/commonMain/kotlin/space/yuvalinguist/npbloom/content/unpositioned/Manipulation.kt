@@ -27,6 +27,15 @@ internal data class InsertedTerminalNode(
     override val yAlignMode: YAlignMode = YAlignMode.Bottom,
 ) : InsertedNode
 
+internal data class InsertedFloatingNode(
+    override val id: Id,
+    override val label: NodeLabel,
+    override val targetParentId: Id?,
+    val targetChildIds: Set<Id>,
+    val triangle: Boolean = false,
+    override val yAlignMode: YAlignMode = YAlignMode.Bottom,
+) : InsertedNode
+
 internal fun EntitySet<UnpositionedNode>.descendantIds(node: WithChildren): Set<Id> {
     val directChildren = node.children.map { this[it] }
     val indirectDescendantIds = directChildren.filterIsInstance<WithChildren>().flatMap(::descendantIds)
@@ -60,17 +69,25 @@ internal fun EntitySet<UnpositionedNode>.toStrandedNode(node: UnpositionedNode):
 internal fun EntitySet<UnpositionedNode>.unassignAsChildren(
     nodeIds: Set<Id>,
     node: UnpositionedNode
-): UnpositionedNode {
-    if (node is UnpositionedFloatingNode) TODO("unassign floating nodes")
+): UnpositionedNode = when (node) {
+    // A floating node can have any number of children including zero.
+    // Unassigning nodes as children simply removes them from the floating node's children set.
+    is UnpositionedFloatingNode -> {
+        val filteredChildren = node.children - nodeIds
+        if (node.children == filteredChildren) node else node.copy(children = filteredChildren)
+    }
 
-    if (node !is UnpositionedBranchingNode) return node
+    // A branching node in an anchored tree must have at least one child.
+    // If all children are unassigned, the node becomes stranded.
+    is UnpositionedBranchingNode -> {
+        val filteredChildren = node.children - nodeIds
+        if (node.children == filteredChildren) node
+        else if (filteredChildren.isEmpty()) toStrandedNode(node)
+        else node.copy(children = filteredChildren)
+    }
 
-    val filteredChildren = node.children - nodeIds
-    if (node.children == filteredChildren) return node
-
-    if (filteredChildren.isEmpty()) return toStrandedNode(node)
-
-    return node.copy(children = filteredChildren)
+    // Nodes that aren't branching are irrelevant in this context, since they cannot have children to unassign.
+    else -> node
 }
 
 internal fun EntitySet<UnpositionedNode>.insertNode(insertedNode: InsertedNode): EntitySet<UnpositionedNode> {
@@ -90,6 +107,18 @@ internal fun EntitySet<UnpositionedNode>.insertNode(insertedNode: InsertedNode):
             insertedNode.label,
             TreeCoordsOffset.ZERO,
             insertedNode.targetSlice,
+            insertedNode.triangle,
+        )
+
+        // Child order for floating nodes is handled by UnpositionedFloatingTree, which knows the leaf order
+        is InsertedFloatingNode -> mapToNewEntitySet {
+            if (it is UnpositionedFloatingNode) it.copy(children = it.children - insertedNode.targetChildIds)
+            else it
+        } + UnpositionedFloatingNode(
+            insertedNode.id,
+            insertedNode.label,
+            TreeCoordsOffset.ZERO,
+            insertedNode.targetChildIds.toList(),
             insertedNode.triangle,
         )
     }
