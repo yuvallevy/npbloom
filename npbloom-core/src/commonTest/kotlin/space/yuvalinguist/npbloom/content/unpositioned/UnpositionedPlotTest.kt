@@ -376,4 +376,43 @@ class UnpositionedPlotTest {
             setOf("shapeOnAlex"),
             plotWithNodeBoundEnclosures.deleteTrees(setOf("cleo")).shapes.ids
         )
+
+    @Test
+    fun deletingAllNodesOfFloatingTreeDeletesTree() {
+        val floatingTree = UnpositionedFloatingTree(
+            id = "floating",
+            nodes = EntitySet(
+                UnpositionedFloatingNode("np", "NP", children = listOf("cleo")),
+                UnpositionedFloatingNode("cleo", "Cleo"),
+            ),
+            roots = listOf("np"),
+        )
+        val plotWithFloatingTree = plot.copy(trees = plot.trees + floatingTree)
+        val result = plotWithFloatingTree.deleteNodes(
+            setOf(NodeIndicatorInPlot("floating", "np"), NodeIndicatorInPlot("floating", "cleo"))
+        )
+        assertEquals(setOf("cleo", "alex"), result.trees.ids)
+    }
+
+    @Test
+    fun deletingSomeNodesOfFloatingTreeKeepsTree() {
+        val floatingTree = UnpositionedFloatingTree(
+            id = "floating",
+            nodes = EntitySet(
+                UnpositionedFloatingNode("np", "NP", children = listOf("cleo")),
+                UnpositionedFloatingNode("cleo", "Cleo"),
+            ),
+            roots = listOf("np"),
+        )
+        val plotWithFloatingTree = plot.copy(trees = plot.trees + floatingTree)
+        val result = plotWithFloatingTree.deleteNodes(setOf(NodeIndicatorInPlot("floating", "np")))
+        assertEquals(listOf("cleo"), (result.tree("floating") as UnpositionedFloatingTree).roots)
+    }
+
+    @Test
+    fun deletingAllNodesOfAnchoredTreeKeepsTree() {
+        val result = plot.deleteNodes(plot.tree("cleo").nodeIds.map { NodeIndicatorInPlot("cleo", it) }.toSet())
+        assertEquals(setOf("cleo", "alex"), result.trees.ids)
+        assertFalse(result.tree("cleo").hasNodes)
+    }
 }
