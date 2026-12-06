@@ -5,6 +5,7 @@ package space.yuvalinguist.npbloom.content.unpositioned
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import space.yuvalinguist.npbloom.NoSuchTreeException
+import space.yuvalinguist.npbloom.WrongTreeTypeException
 import space.yuvalinguist.npbloom.content.EntitySet
 import space.yuvalinguist.npbloom.content.Id
 import space.yuvalinguist.npbloom.content.NodeIndicatorInPlot
@@ -28,7 +29,7 @@ data class UnpositionedPlot internal constructor(
 
     fun anchoredTree(treeId: Id): UnpositionedAnchoredTree {
         val tree = trees[treeId] ?: throw NoSuchTreeException(treeId)
-        if (tree !is UnpositionedAnchoredTree) error("not an anchored tree: $treeId")
+        if (tree !is UnpositionedAnchoredTree) throw WrongTreeTypeException(treeId, UnpositionedAnchoredTree::class, tree::class)
         return tree
     }
 
