@@ -5,7 +5,7 @@ package space.yuvalinguist.npbloom.ui
 import space.yuvalinguist.npbloom.content.positioned.CoordsInPlot
 import space.yuvalinguist.npbloom.content.positioned.CoordsInTree
 import space.yuvalinguist.npbloom.content.positioned.PositionedNode
-import space.yuvalinguist.npbloom.content.positioned.PositionedAnchoredTree
+import space.yuvalinguist.npbloom.content.positioned.PositionedTreeBase
 import space.yuvalinguist.npbloom.content.unpositioned.PlotCoordsOffset
 import kotlin.js.ExperimentalJsExport
 import kotlin.js.JsExport
@@ -93,6 +93,6 @@ fun calculateNodeCenterInTree(node: PositionedNode) =
  * Returns the center coordinate of the given node in the given tree with respect to its containing plot.
  */
 @JsExport
-fun calculateNodeCenterOnPlot(tree: PositionedAnchoredTree, node: PositionedNode) =
+fun calculateNodeCenterOnPlot(tree: PositionedTreeBase, node: PositionedNode) =
     CoordsInPlot(tree.position.plotX + node.position.treeX,
         tree.position.plotY + node.position.treeY - NODE_BOTTOM_TO_CENTER_DISTANCE)

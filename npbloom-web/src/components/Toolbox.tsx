@@ -2,7 +2,7 @@ import {
   AddNodeBySelection, DeleteSelectedEntities, EntitySelectionAction, generateNodeId, NodeSelectionInPlot,
   Redo, ResetSelectedNodePositions, SetSelectionAction, SetShapeTool, ShapeSelectionInPlot, ShapeTool,
   SliceSelectionInPlot, StartEditing, ToggleSliceStrikethrough, ToggleTriangle, TreeSelectionInPlot, Undo,
-  UnpositionedTerminalNode,
+  UnpositionedAnchoredTree, UnpositionedTerminalNode,
 } from 'npbloom-core';
 import { ActionIcon, Paper, Navbar, SimpleGrid, useMantineTheme } from '@mantine/core';
 import {
@@ -43,7 +43,7 @@ const Toolbox: React.FC = () => {
     state.selection instanceof SliceSelectionInPlot);
   const sentenceIsEmpty = state.selection instanceof SliceSelectionInPlot &&
     state.contentState.current.plots[state.activePlotIndex]
-      .tree((state.selection as SliceSelectionInPlot).treeId).sentence === '';
+      .anchoredTree((state.selection as SliceSelectionInPlot).treeId).sentence === '';
   const noNodesSelected = !(state.selection instanceof NodeSelectionInPlot);
   const noTreesSelected = !(state.selection instanceof TreeSelectionInPlot);
   const noSliceSelected = !(state.selection instanceof SliceSelectionInPlot);
@@ -75,12 +75,16 @@ const Toolbox: React.FC = () => {
     const trees = state.selection instanceof TreeSelectionInPlot
       ? state.selection.treeIdsAsArray.map(treeId => state.contentState.current.plots[state.activePlotIndex].tree(treeId))
       : [state.contentState.current.plots[state.activePlotIndex].tree((state.selection as NodeSelectionInPlot).nodeIndicators[0].treeId)];
-    openTextOutputModal(trees);
+    if (trees.every(tree => tree instanceof UnpositionedAnchoredTree)) {
+      openTextOutputModal(trees as UnpositionedAnchoredTree[]);
+    } else alert('Floating trees not supported yet');
   };
   const copySelectedTree = () => {
     const selectedTreeId = (state.selection as TreeSelectionInPlot).treeIdsAsArray[0];
     const selectedTree = state.contentState.current.plots[state.activePlotIndex].tree(selectedTreeId);
-    copyTreeToClipboard(selectedTree).then(() => console.log('Tree copied to clipboard.'));
+    if (selectedTree instanceof UnpositionedAnchoredTree) {
+      copyTreeToClipboard(selectedTree).then(() => console.log('Tree copied to clipboard.'));
+    } else alert('Floating trees not supported yet');
   }
   const undo = () => dispatch(new Undo());
   const redo = () => dispatch(new Redo());
@@ -127,7 +131,7 @@ const Toolbox: React.FC = () => {
     // If there is any overlap between the selected slice and the strikethroughs of the selected nodes, the button is on
     const selectedSlice = (state.selection as SliceSelectionInPlot).slice;
     const selectedTreeStrikethroughs =
-      state.contentState.current.plots[state.activePlotIndex].tree(state.selection.treeId).strikethroughsAsArray;
+      state.contentState.current.plots[state.activePlotIndex].anchoredTree(state.selection.treeId).strikethroughsAsArray;
     return {
       disabled: false,
       toggleState: selectedTreeStrikethroughs.some(strikethrough =>

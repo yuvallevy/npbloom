@@ -3,7 +3,7 @@ import { Id, Sentence } from '../types';
 import {
   AddNodeBySelection, coordsInPlotToCoordsInClient, EntitySelectionAction, formatSubscriptInString, generateNodeId,
   NoSelectionInPlot, PositionedAnchoredTree, RemoveTree, SelectionInPlot, SelectParentNodes, SetSelectedNodeSlice, SetSelection,
-  SetSentence, SetTree, SetTreeFromLbn, SliceSelectionInPlot, StringSlice
+  SetSentence, SetTree, SetTreeFromLbn, SliceSelectionInPlot, StringSlice, UnpositionedAnchoredTree
 } from 'npbloom-core';
 import { extractTreeFromClipboardData } from '../io/clipboardIo';
 import './SentenceView.scss';
@@ -101,7 +101,7 @@ const SentenceView: React.FC<SentenceViewProps> = ({
     if (event.key === 'ArrowUp') {
       event.currentTarget.blur();
       if (state.selection instanceof SliceSelectionInPlot &&
-        unpositionedPlot.tree(state.selection.treeId)
+        unpositionedPlot.anchoredTree(state.selection.treeId)
           .getNodeIdsAssignedToSlice(state.selection.slice).length === 0) {
         addNode();
       } else {
@@ -128,7 +128,7 @@ const SentenceView: React.FC<SentenceViewProps> = ({
     try {
       const tree = await extractTreeFromClipboardData(text);
       event.preventDefault();
-      dispatch(new SetTree(treeId, tree.regenerateNodeIds()));
+      dispatch(new SetTree(treeId, tree.regenerateNodeIds() as UnpositionedAnchoredTree));
     } catch (e) {
       // If not, check if it contains labelled bracket notation
       if (text.startsWith('[') && text.endsWith(']')) {

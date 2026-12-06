@@ -135,11 +135,11 @@ internal data class PlotChanged(val plotIndex: PlotIndex, val old: UnpositionedP
     ContentChange
 
 internal data class PlotDeleted(val plotIndex: PlotIndex, val removedPlot: UnpositionedPlot) : ContentChange
-internal data class TreeAdded(val plotIndex: PlotIndex, val newTree: UnpositionedAnchoredTree) : ContentChange
-internal data class TreeChanged(val plotIndex: PlotIndex, val old: UnpositionedAnchoredTree, val new: UnpositionedAnchoredTree) :
+internal data class TreeAdded(val plotIndex: PlotIndex, val newTree: UnpositionedTreeBase) : ContentChange
+internal data class TreeChanged(val plotIndex: PlotIndex, val old: UnpositionedTreeBase, val new: UnpositionedTreeBase) :
     ContentChange
 
-internal data class TreeDeleted(val plotIndex: PlotIndex, val removedTree: UnpositionedAnchoredTree) : ContentChange
+internal data class TreeDeleted(val plotIndex: PlotIndex, val removedTree: UnpositionedTreeBase) : ContentChange
 internal data class ShapeAdded(val plotIndex: PlotIndex, val newShape: PersistentPlotShape) : ContentChange
 internal data class ShapeChanged(val plotIndex: PlotIndex, val old: PersistentPlotShape, val new: PersistentPlotShape) : ContentChange
 internal data class ShapeDeleted(val plotIndex: PlotIndex, val removedShape: PersistentPlotShape) : ContentChange
@@ -222,15 +222,15 @@ private fun makeUndoable(state: ContentState, action: ContentAction): ContentCha
 
     is SetSentence -> TreeChanged(
         action.plotIndex,
-        state.plots[action.plotIndex].tree(action.treeId),
-        state.plots[action.plotIndex].tree(action.treeId)
+        state.plots[action.plotIndex].anchoredTree(action.treeId),
+        state.plots[action.plotIndex].anchoredTree(action.treeId)
             .handleLocalSentenceChange(action.newSentence, action.oldSelectedSlice)
     )
 
     is SetSliceStrikethrough -> TreeChanged(
         action.plotIndex,
-        state.plots[action.plotIndex].tree(action.treeId),
-        state.plots[action.plotIndex].tree(action.treeId).let { tree ->
+        state.plots[action.plotIndex].anchoredTree(action.treeId),
+        state.plots[action.plotIndex].anchoredTree(action.treeId).let { tree ->
             tree.copy(strikethroughs =
                 if (action.strikethrough) tree.strikethroughs + action.slice
                 else tree.strikethroughs.flatMap { it - action.slice })
@@ -245,7 +245,12 @@ private fun makeUndoable(state: ContentState, action: ContentAction): ContentCha
     is SetTreeContent -> TreeChanged(
         action.plotIndex,
         state.plots[action.plotIndex].tree(action.treeId),
-        state.plots[action.plotIndex].tree(action.treeId).copy(sentence = action.sentence, nodes = action.nodes)
+        state.plots[action.plotIndex].tree(action.treeId).let {
+            when (it) {
+                is UnpositionedAnchoredTree -> it.copy(sentence = action.sentence, nodes = action.nodes)
+                is UnpositionedFloatingTree -> it.withNodes(action.nodes)
+            }
+        }
     )
 
     is DeleteTree -> TreeDeleted(action.plotIndex, state.plots[action.plotIndex].tree(action.treeId))
@@ -254,7 +259,11 @@ private fun makeUndoable(state: ContentState, action: ContentAction): ContentCha
         action.plotIndex,
         state.plots[action.plotIndex],
         state.plots[action.plotIndex].transformNodes(action.nodeIndicators) {
-            if (it is UnpositionedBranchingNode) it.copy(folded = true) else it
+            when (it) {
+                is UnpositionedBranchingNode -> it.copy(folded = true)
+                is UnpositionedFloatingNode -> it.copy(folded = true)
+                else -> it
+            }
         }
     )
 
@@ -262,7 +271,11 @@ private fun makeUndoable(state: ContentState, action: ContentAction): ContentCha
         action.plotIndex,
         state.plots[action.plotIndex],
         state.plots[action.plotIndex].transformNodes(action.nodeIndicators) {
-            if (it is UnpositionedBranchingNode) it.copy(folded = false) else it
+            when (it) {
+                is UnpositionedBranchingNode -> it.copy(folded = false)
+                is UnpositionedFloatingNode -> it.copy(folded = false)
+                else -> it
+            }
         }
     )
 
@@ -270,9 +283,17 @@ private fun makeUndoable(state: ContentState, action: ContentAction): ContentCha
         action.plotIndex,
         state.plots[action.plotIndex],
         state.plots[action.plotIndex].transformNodes(action.nodeIndicators) {
-            if (it is UnpositionedBranchingNode) it.copy(folded = false) else it
+            when (it) {
+                is UnpositionedBranchingNode -> it.copy(folded = false)
+                is UnpositionedFloatingNode -> it.copy(folded = false)
+                else -> it
+            }
         }.transformChildrenOfNodes(action.nodeIndicators) {
-            if (it is UnpositionedBranchingNode) it.copy(folded = true) else it
+            when (it) {
+                is UnpositionedBranchingNode -> it.copy(folded = true)
+                is UnpositionedFloatingNode -> it.copy(folded = true)
+                else -> it
+            }
         }
     )
 

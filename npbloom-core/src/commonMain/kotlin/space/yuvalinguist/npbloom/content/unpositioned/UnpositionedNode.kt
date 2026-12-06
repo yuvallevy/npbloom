@@ -26,11 +26,34 @@ data class UnpositionedBranchingNode internal constructor(
     @SerialName("i") override val id: Id,
     @SerialName("l") override val label: NodeLabel,
     @SerialName("o") override val offset: TreeCoordsOffset = TreeCoordsOffset.ZERO,
-    @SerialName("Y") internal val children: Set<Id>,
+    @Suppress("NON_EXPORTABLE_TYPE") @SerialName("Y") override val children: Set<Id>,
     @SerialName("+") val folded: Boolean = false,
     @SerialName("-") override val yAlignMode: YAlignMode = YAlignMode.Bottom,
-) : UnpositionedNode {
-    @Transient val childrenAsArray = children.toTypedArray()
+) : UnpositionedNode, WithChildren {
+    @Transient override val childrenAsArray = children.toTypedArray()
+
+    override fun withId(newId: Id) = copy(id = newId)
+
+    override fun withLabel(newLabel: NodeLabel) = copy(label = newLabel)
+
+    override fun withOffset(newOffset: TreeCoordsOffset) = copy(offset = newOffset)
+}
+
+@JsExport
+@Serializable
+@SerialName("F")
+data class UnpositionedFloatingNode internal constructor(
+    @SerialName("i") override val id: Id,
+    @SerialName("l") override val label: NodeLabel,
+    @SerialName("o") override val offset: TreeCoordsOffset = TreeCoordsOffset.ZERO,
+    @Suppress("NON_EXPORTABLE_TYPE") @SerialName("Y") override val children: List<Id> = emptyList(),
+    @SerialName("^") val triangle: Boolean = false,
+    @SerialName("+") val folded: Boolean = false,
+    @SerialName("-") override val yAlignMode: YAlignMode = YAlignMode.Top,
+) : UnpositionedNode, WithChildren {
+    @Transient override val childrenAsArray = children.toTypedArray()
+
+    val isLeaf get() = children.isEmpty()
 
     override fun withId(newId: Id) = copy(id = newId)
 

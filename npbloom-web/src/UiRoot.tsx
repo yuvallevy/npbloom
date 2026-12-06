@@ -6,7 +6,7 @@ import { Id } from './types';
 import {
   AddNodeBySelection, ChildNodeSide, DeleteSelectedEntities, generateNodeId, NoSelectionInPlot, NodeSelectionInPlot,
   Redo, SelectChildNode, SelectParentNodes, SetSelection, StartEditing, StringSlice, Undo, UnpositionedBranchingNode,
-  UnpositionedTerminalNode
+  UnpositionedFloatingNode, UnpositionedTerminalNode
 } from 'npbloom-core';
 import PlotView from './components/PlotView';
 import useHotkeys from '@reecelucas/react-use-hotkeys';
@@ -57,7 +57,10 @@ const UiRoot = () => {
   useHotkeys(['ArrowDown'], () => {
     if (selectedNodeIndicators.length !== 1) return;
     const selectedNodeObject = activePlot.tree(selectedNodeIndicators[0].treeId).node(selectedNodeIndicators[0].nodeId);
-    if (selectedNodeObject instanceof UnpositionedBranchingNode) {
+    if (
+      selectedNodeObject instanceof UnpositionedBranchingNode ||
+      (selectedNodeObject instanceof UnpositionedFloatingNode && !selectedNodeObject.isLeaf)
+    ) {
       selectCenterChildNode();
     } else if (selectedNodeObject instanceof UnpositionedTerminalNode) {
       selectSliceAtDomLevel(selectedNodeIndicators[0].treeId, selectedNodeObject.slice);

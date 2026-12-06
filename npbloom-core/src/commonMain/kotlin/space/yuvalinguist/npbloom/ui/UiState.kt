@@ -123,7 +123,7 @@ val initialUiState = UiState(
 
 private fun selectParentNodes(activePlot: UnpositionedPlot, selection: SelectionInPlot): SelectionInPlot =
     when (selection) {
-        is SliceSelectionInPlot -> activePlot.tree(selection.treeId).getNodeIdsAssignedToSlice(selection.slice)
+        is SliceSelectionInPlot -> activePlot.anchoredTree(selection.treeId).getNodeIdsAssignedToSlice(selection.slice)
             .map { nodeId -> NodeIndicatorInPlot(selection.treeId, nodeId) }.asSelectionInPlot()
 
         is NodeSelectionInPlot -> when {
@@ -212,11 +212,11 @@ fun uiReducer(state: UiState, action: UiAction, strWidthFunc: StrWidthFunc): UiS
             ) return state
             val selectedNodeObject = activePlot.tree(selectedTreeId)
                 .node(state.selection.nodeIndicators.single().nodeId)
-            if (selectedNodeObject !is UnpositionedBranchingNode) return state
+            if (selectedNodeObject !is WithChildren || selectedNodeObject.children.isEmpty()) return state
 
             val selectedNodeChildren = selectedNodeObject.children
             val childNodesSortedByX =
-                sortNodesByXCoord(strWidthFunc, activePlot.tree(selectedTreeId), selectedNodeObject.children)
+                sortNodesByXCoord(strWidthFunc, activePlot.tree(selectedTreeId), selectedNodeObject.children.toSet())
 
             val childSelection: NodeSelectionInPlot =
                 when {
@@ -285,7 +285,7 @@ fun uiReducer(state: UiState, action: UiAction, strWidthFunc: StrWidthFunc): UiS
                         newNodeFromSelection(
                             action.newNodeId,
                             state.selection,
-                            activePlot.tree(selectedTreeId).sentence
+                            (activePlot.tree(selectedTreeId) as? UnpositionedAnchoredTree)?.sentence
                         ),
                     )
                 ),
@@ -409,7 +409,7 @@ fun uiReducer(state: UiState, action: UiAction, strWidthFunc: StrWidthFunc): UiS
                 state.selection.nodeIndicators.size != 1 ||  // multiple nodes selected
                 selectedTreeId == null  // could not figure out tree ID for some other reason
             ) return state
-            val sentence = activePlot.tree(selectedTreeId).sentence
+            val sentence = activePlot.anchoredTree(selectedTreeId).sentence
             val newSliceAfterSpread = spreadSlice(action.newSlice, sentence)
             return state.copy(
                 contentState = contentReducer(
@@ -504,7 +504,8 @@ fun uiReducer(state: UiState, action: UiAction, strWidthFunc: StrWidthFunc): UiS
                         state.activePlotIndex,
                         selectedTreeId,
                         state.selection.slice,
-                        activePlot.tree(selectedTreeId).strikethroughs.none { it overlapsWith state.selection.slice }
+                        activePlot.anchoredTree(selectedTreeId).strikethroughs
+                            .none { it overlapsWith state.selection.slice }
                     )
                 ),
             )
@@ -601,7 +602,7 @@ fun uiReducer(state: UiState, action: UiAction, strWidthFunc: StrWidthFunc): UiS
             // easily repeat the action and fold them further step by step.
             val newSelectedNodes = activePlot.getChildNodeIds(state.selection.nodeIndicators).filter { childNodeIndicator ->
                 val node = activePlot.tree(childNodeIndicator.treeId).node(childNodeIndicator.nodeId)
-                node is UnpositionedBranchingNode
+                node is UnpositionedBranchingNode || (node is UnpositionedFloatingNode && !node.isLeaf)
             }.toSet()
             return state.copy(
                 contentState = contentReducer(

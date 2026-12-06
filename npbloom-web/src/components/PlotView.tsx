@@ -1,5 +1,5 @@
 import { useCallback, useContext, useMemo, useRef, useState } from 'react';
-import { applyNodePositionsToPlot, MouseInteractionMode, PositionedPlot, ShapeTool } from 'npbloom-core';
+import { applyNodePositionsToPlot, MouseInteractionMode, PositionedAnchoredTree, PositionedPlot, ShapeTool } from 'npbloom-core';
 import usePlotMouseInteractions from './usePlotMouseInteractions';
 import TreeView from './TreeView';
 import ShapeView from './shapes/ShapeView.tsx';
@@ -92,11 +92,11 @@ const PlotView: React.FC = () => {
           <polygon points="0 0, -10 3.5, 0 7" fill="#000" />
         </marker>
       </defs>
-      {plot.trees.map(tree =>
+      {plot.trees.filter(tree => tree instanceof PositionedAnchoredTree).map(tree =>
         <TreeView
           key={`tree-${tree.id}`}
           treeId={tree.id}
-          tree={tree}
+          tree={tree as PositionedAnchoredTree}
           isAltHeld={isAltHeld}
           acceptMouseEvents={svgEntitiesAcceptMouseEvents}
           nodeDragOffset={mouseInteractionMode === MouseInteractionMode.DraggingNodes ? dragOffset : undefined}
@@ -130,17 +130,17 @@ const PlotView: React.FC = () => {
         height={selectionBoxBottomRight.clientY - selectionBoxTopLeft.clientY}
       />}
     </svg>
-    {plot.trees.map(tree =>
+    {plot.trees.filter(tree => tree instanceof PositionedAnchoredTree).map(tree =>
       <SentenceView
         key={`sentence-${tree.id}`}
-        tree={tree}
+        tree={tree as PositionedAnchoredTree}
         treeId={tree.id}
         acceptMouseEvents={htmlOverlaysAcceptMouseEvents}
         className={selectionBoxTopLeft && selectionBoxBottomRight ? 'box-selecting' : undefined}
       />)}
     {editedNodeIndicator && <LabelNodeEditor
       key={`editable-nodes-${editedNodeIndicator.nodeId}`}
-      tree={plot.tree(editedNodeIndicator.treeId)}
+      tree={plot.tree(editedNodeIndicator.treeId) as PositionedAnchoredTree}
       nodeId={editedNodeIndicator.nodeId}
     />}
     <ZoomControl acceptMouseEvents={isMouseIdle} />

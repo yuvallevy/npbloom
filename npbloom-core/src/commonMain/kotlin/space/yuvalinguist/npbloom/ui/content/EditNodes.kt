@@ -34,9 +34,10 @@ fun spreadSlice(slice: StringSlice, sentence: Sentence) =
  * If the selection is a slice of length 0, expands it to span the word where the cursor currently is,
  * using the given sentence.
  */
-internal fun newNodeFromSelection(newNodeId: Id, selection: SelectionInPlot, sentence: Sentence): InsertedNode =
+internal fun newNodeFromSelection(newNodeId: Id, selection: SelectionInPlot, sentence: Sentence? = null): InsertedNode =
     when (selection) {
         is SliceSelectionInPlot -> {
+            if (sentence == null) throw IllegalStateException()  // impossible
             // A slice of the sentence is selected
             val sliceAfterSpread = spreadSlice(selection.slice, sentence)
             InsertedTerminalNode(
@@ -139,4 +140,4 @@ internal fun UnpositionedAnchoredTree.handleLocalSentenceChange(newSentence: Sen
         .shiftStrikethroughsAfterChange(oldSelection, newSentence.length - sentence.length)
         .transformAllNodes {
             it.shiftNodeSliceAfterChange(oldSelection, newSentence.length - sentence.length)
-        }
+        } as UnpositionedAnchoredTree

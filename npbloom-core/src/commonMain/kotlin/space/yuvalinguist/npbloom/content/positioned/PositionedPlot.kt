@@ -13,7 +13,7 @@ import kotlin.js.JsExport
 
 @JsExport
 data class PositionedPlot(
-    val trees: EntitySet<PositionedAnchoredTree>,
+    val trees: EntitySet<PositionedTreeBase>,
     val shapes: EntitySet<DrawablePlotShape> = EntitySet(),
 ) {
     val treesAsArray get() = trees.toJsArray()
@@ -31,11 +31,11 @@ data class PositionedPlot(
     /**
      * Returns a set of node indicators referring to nodes matching the given predicate.
      */
-    fun filterNodeIndicatorsAsArray(predicate: (tree: PositionedAnchoredTree, node: PositionedNode) -> Boolean) =
+    fun filterNodeIndicatorsAsArray(predicate: (tree: PositionedTreeBase, node: PositionedNode) -> Boolean) =
         trees.flatMap { tree ->
             tree.filterNodes { predicate(tree, it) }.ids.map { NodeIndicatorInPlot(tree.id, it) }
         }.toTypedArray()
 
-    internal fun filterNodeIndicators(predicate: (tree: PositionedAnchoredTree, node: PositionedNode) -> Boolean) =
+    internal fun filterNodeIndicators(predicate: (tree: PositionedTreeBase, node: PositionedNode) -> Boolean) =
         filterNodeIndicatorsAsArray(predicate).toSet()
 }

@@ -7,7 +7,7 @@ import space.yuvalinguist.npbloom.content.generateShapeId
 import space.yuvalinguist.npbloom.content.positioned.CoordsInPlot
 import space.yuvalinguist.npbloom.content.positioned.PositionedNode
 import space.yuvalinguist.npbloom.content.positioned.PositionedPlot
-import space.yuvalinguist.npbloom.content.positioned.PositionedAnchoredTree
+import space.yuvalinguist.npbloom.content.positioned.PositionedTreeBase
 import space.yuvalinguist.npbloom.content.unpositioned.Arrowhead
 import space.yuvalinguist.npbloom.content.unpositioned.EnclosureShape
 import space.yuvalinguist.npbloom.content.unpositioned.FreeStandingPlotShape
@@ -34,7 +34,7 @@ enum class MouseInteractionMode {
  * Returns true if the center of the given node in the given tree is within the given rectangle in plot coordinates.
  * Used for selection by dragging a rectangle over the plot.
  */
-fun isNodeInRect(tree: PositionedAnchoredTree, node: PositionedNode, rect: RectInPlot) =
+fun isNodeInRect(tree: PositionedTreeBase, node: PositionedNode, rect: RectInPlot) =
     calculateNodeCenterOnPlot(tree, node) in rect
 
 /**
@@ -52,7 +52,7 @@ private fun findSingleNodeEnclosedByRect(
  * Returns true if the given tree's visual bounding box is entirely within the given rectangle in plot coordinates.
  * Used to determine whether a selection box should select trees or nodes.
  */
-fun isTreeInRect(tree: PositionedAnchoredTree, rect: RectInPlot) =
+fun isTreeInRect(tree: PositionedTreeBase, rect: RectInPlot) =
     tree.visualTopLeftCorner in rect && tree.visualBottomRightCorner in rect
 
 /**

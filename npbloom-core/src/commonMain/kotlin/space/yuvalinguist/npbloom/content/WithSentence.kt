@@ -8,6 +8,6 @@ import kotlin.js.JsExport
 typealias Sentence = String
 
 @JsExport
-interface TreeBase : WithId {
+interface WithSentence {
     val sentence: Sentence
 }

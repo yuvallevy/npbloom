@@ -8,6 +8,7 @@ import space.yuvalinguist.npbloom.content.StringSlice
 import space.yuvalinguist.npbloom.content.unpositioned.*
 import space.yuvalinguist.npbloom.content.generateNodeId
 import space.yuvalinguist.npbloom.content.generateTreeId
+import kotlin.TODO
 import kotlin.js.ExperimentalJsExport
 import kotlin.js.JsExport
 
@@ -77,7 +78,12 @@ private fun UnpositionedAnchoredTree.toTopDownTreeNode(nodeId: Id): TopDownTreeN
         else -> TopDownTreeTerminalNode(node.label, content = " ", triangle = false)
     }
 
-fun UnpositionedAnchoredTree.toTopDownTree(): TopDownTreeNode {
+fun UnpositionedTreeBase.toTopDownTreeNode(nodeId: Id) = when (this) {
+    is UnpositionedAnchoredTree -> toTopDownTreeNode(nodeId)
+    is UnpositionedFloatingTree -> TODO("floating to top down tree")
+}
+
+fun UnpositionedTreeBase.toTopDownTree(): TopDownTreeNode {
     // Find the root node, which is the node for which...
     val root = nodes.find { node ->
         // ...there is no branching node that has it as a child
@@ -89,4 +95,4 @@ fun UnpositionedAnchoredTree.toTopDownTree(): TopDownTreeNode {
 }
 
 @JsExport
-fun treeToLbn(unpositionedTree: UnpositionedAnchoredTree) = unpositionedTree.toTopDownTree().toLabelledBracketNotation()
+fun treeToLbn(unpositionedTree: UnpositionedTreeBase) = unpositionedTree.toTopDownTree().toLabelledBracketNotation()

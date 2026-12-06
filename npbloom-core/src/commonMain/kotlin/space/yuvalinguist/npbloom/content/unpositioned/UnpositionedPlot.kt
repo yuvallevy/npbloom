@@ -15,7 +15,7 @@ import kotlin.js.JsName
 @JsExport
 @Serializable
 data class UnpositionedPlot internal constructor(
-    @SerialName("t") val trees: EntitySet<UnpositionedAnchoredTree> = EntitySet(),
+    @SerialName("t") val trees: EntitySet<UnpositionedTreeBase> = EntitySet(),
     @SerialName("s") val shapes: EntitySet<PersistentPlotShape> = EntitySet(),
 ) {
     val isEmpty get() = trees.isEmpty() && shapes.isEmpty()
@@ -26,12 +26,18 @@ data class UnpositionedPlot internal constructor(
 
     fun tree(treeId: Id) = trees[treeId] ?: throw NoSuchTreeException(treeId)
 
+    fun anchoredTree(treeId: Id): UnpositionedAnchoredTree {
+        val tree = trees[treeId] ?: throw NoSuchTreeException(treeId)
+        if (tree !is UnpositionedAnchoredTree) error("not an anchored tree: $treeId")
+        return tree
+    }
+
     internal operator fun contains(treeId: Id) = treeId in trees
 
     internal operator fun contains(nodeIndicator: NodeIndicatorInPlot) =
         nodeIndicator.treeId in this && nodeIndicator.nodeId in tree(nodeIndicator.treeId)
 
-    internal fun setTree(tree: UnpositionedAnchoredTree) = copy(trees = trees + tree)
+    internal fun setTree(tree: UnpositionedTreeBase) = copy(trees = trees + tree)
 
     internal fun removeTree(treeId: Id) = copy(trees = trees - treeId)
 
@@ -92,15 +98,21 @@ data class UnpositionedPlot internal constructor(
     /**
      * Deletes the nodes with the given indicators from the given plot.
      */
-    internal fun deleteNodes(nodeIndicators: Set<NodeIndicatorInPlot>) =
-        copy(
-            trees = trees + groupNodeIdsByTree(nodeIndicators).mapValues { (treeId, nodeIds) ->
-                trees[treeId]!!.deleteNodes(nodeIds)
-            }.values,
+    internal fun deleteNodes(nodeIndicators: Set<NodeIndicatorInPlot>): UnpositionedPlot {
+        val changedTrees = groupNodeIdsByTree(nodeIndicators).mapValues { (treeId, nodeIds) ->
+            trees[treeId]!!.deleteNodes(nodeIds)
+        }.values
+
+        // A floating tree only consists of its nodes, so once they are all gone the tree itself is gone too
+        val emptiedFloatingTreeIds = changedTrees.filter { it is UnpositionedFloatingTree && !it.hasNodes }.map { it.id }
+
+        return copy(
+            trees = trees + changedTrees - emptiedFloatingTreeIds.toSet(),
             // A node-bound enclosure is completely dependent on its anchor node.
             // If the anchor node is deleted, the same fate should befall any associated enclosures.
             shapes = shapes.filterNot { it is NodeBoundEnclosureShape && it.nodeIndicatorInPlot in nodeIndicators },
         )
+    }
 
     /**
      * Transforms the trees with the given IDs in the given plot using the given transform function.

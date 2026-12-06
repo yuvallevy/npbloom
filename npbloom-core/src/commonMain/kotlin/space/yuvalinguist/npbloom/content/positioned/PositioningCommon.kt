@@ -141,6 +141,8 @@ internal fun applyNodePosition(
         id = node.id, label = node.label, yAlignMode = node.yAlignMode,
         position = determineStrandedNodePosition(strWidthFunc, unpositionedTree, node),
     )
+
+    is UnpositionedFloatingNode -> error("Floating node in anchored tree")
 }
 
 /**
@@ -199,17 +201,24 @@ internal tailrec fun applyNodePositions(
 /**
  * Returns a copy of the given tree with positions for all nodes.
  */
-internal fun applyNodePositionsToTree(strWidthFunc: StrWidthFunc, tree: UnpositionedAnchoredTree): PositionedAnchoredTree =
-    PositionedAnchoredTree(
-        id = tree.id,
-        sentence = tree.sentence,
-        nodes = applyNodePositions(tree.nodes, tree, strWidthFunc),
-        position = CoordsInPlot(tree.coordsInPlot.plotX, tree.coordsInPlot.plotY),
-        width = strWidthFunc(tree.sentence),
-        strikethroughXRanges = tree.strikethroughs.map { slice ->
-            determineStringSliceXRange(strWidthFunc, tree.sentence, slice)
-        },
-    )
+internal fun applyNodePositionsToTree(
+    strWidthFunc: StrWidthFunc,
+    tree: UnpositionedTreeBase,
+): PositionedTreeBase =
+    when (tree) {
+        is UnpositionedFloatingTree -> TODO("positioning floating trees")
+
+        is UnpositionedAnchoredTree -> PositionedAnchoredTree(
+            id = tree.id,
+            sentence = tree.sentence,
+            nodes = applyNodePositions(tree.nodes, tree, strWidthFunc),
+            position = CoordsInPlot(tree.coordsInPlot.plotX, tree.coordsInPlot.plotY),
+            width = strWidthFunc(tree.sentence),
+            strikethroughXRanges = tree.strikethroughs.map { slice ->
+                determineStringSliceXRange(strWidthFunc, tree.sentence, slice)
+            },
+        )
+    }
 
 /**
  * Returns the drawable form of the given shape, based on the already positioned trees in its plot.
@@ -217,7 +226,7 @@ internal fun applyNodePositionsToTree(strWidthFunc: StrWidthFunc, tree: Unpositi
  * Node-bound shapes get their bounds from their anchor node; if the anchor no longer exists, returns null.
  */
 internal fun applyPositionToShape(
-    positionedTrees: EntitySet<PositionedAnchoredTree>,
+    positionedTrees: EntitySet<PositionedTreeBase>,
     shape: PersistentPlotShape,
 ): DrawablePlotShape? = when (shape) {
     // Free-standing shapes are already drawable as-is
@@ -261,5 +270,5 @@ fun applyNodePositionsToPlot(strWidthFunc: StrWidthFunc, plot: UnpositionedPlot)
 /**
  * Receives an array of node IDs in the given tree and returns them sorted by X-coordinate.
  */
-internal fun sortNodesByXCoord(strWidthFunc: StrWidthFunc, tree: UnpositionedAnchoredTree, nodeIds: Set<Id>): List<Id> =
+internal fun sortNodesByXCoord(strWidthFunc: StrWidthFunc, tree: UnpositionedTreeBase, nodeIds: Set<Id>): List<Id> =
     applyNodePositionsToTree(strWidthFunc, tree).sortNodesByXCoord(nodeIds)

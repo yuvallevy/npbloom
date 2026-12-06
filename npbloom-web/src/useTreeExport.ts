@@ -1,5 +1,10 @@
 import { useContext } from 'react';
-import { applyNodePositionsToPlot, ResolvedNodeBoundEnclosureShape, TreeSelectionInPlot } from 'npbloom-core';
+import {
+  applyNodePositionsToPlot,
+  ResolvedNodeBoundEnclosureShape,
+  TreeSelectionInPlot,
+  PositionedAnchoredTree
+} from 'npbloom-core';
 import useUiState from './useUiState';
 import SettingsStateContext from './SettingsStateContext';
 import { saveBlob } from './io/systemFileIoImpl';
@@ -148,21 +153,24 @@ const useTreeExport = () => {
     // Initialize the export SVG at the correct size
     const exportSvg = initializeSvg(viewBoxX, viewBoxY, viewBoxWidth, viewBoxHeight);
 
-    // Add the sentence as a text element matching the tree's anchor position
-    // (top of the sentence is y=0; nodes are at y < 0, matching the main SVG view)
-    const sentenceText = document.createElementNS(SVG_NS, 'text');
-    sentenceText.setAttribute('x', '0');
-    sentenceText.setAttribute('y', '0');
-    sentenceText.setAttribute('dominant-baseline', 'hanging');
-    sentenceText.setAttribute('xml:space', 'preserve');
-    sentenceText.textContent = tree.sentence;
-    exportSvg.appendChild(sentenceText);
+    if (tree instanceof PositionedAnchoredTree) {
+      // Add the sentence as a text element matching the tree's anchor position
+      // (top of the sentence is y=0; nodes are at y < 0, matching the main SVG view)
+      const sentenceText = document.createElementNS(SVG_NS, 'text');
+      sentenceText.setAttribute('x', '0');
+      sentenceText.setAttribute('y', '0');
+      sentenceText.setAttribute('dominant-baseline', 'hanging');
+      sentenceText.setAttribute('xml:space', 'preserve');
+      sentenceText.textContent = tree.sentence;
+      exportSvg.appendChild(sentenceText);
+    }
 
     // Finally, add the cloned groups on top - the locations will already match, even for bound enclosures,
     // thanks to their two-layer positioning system (the outer layer is simply discarded)
     clones.forEach(clone => exportSvg.appendChild(clone));
 
-    const filename = (tree.sentence.replace(/[^a-z0-9]+/gi, '_').toLowerCase().slice(0, 30) || 'tree') + '.png';
+    const sentence = tree instanceof PositionedAnchoredTree ? tree.sentence : 'tree';
+    const filename = (sentence.replace(/[^a-z0-9]+/gi, '_').toLowerCase().slice(0, 30) || 'tree') + '.png';
     saveSvgAsImage(exportSvg, filename);
   };
 
