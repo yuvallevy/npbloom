@@ -1,4 +1,5 @@
-import { Button, Modal, Space, Stack, Text } from '@mantine/core';
+import { Button, Group, Modal, Space, Stack, Text } from '@mantine/core';
+import Logo from './npbloom-logo.svg';
 
 interface WelcomeModalProps {
   opened: boolean;
@@ -22,10 +23,15 @@ const WelcomeModal = ({
     withCloseButton={false}
     closeOnClickOutside={false}
     closeOnEscape={false}
+    className="Modal-product-info"
+    title={<Group position="center" spacing="xl">
+      <img src={Logo} height={80} alt="NPBloom logo" />
+      <Text size="md">Syntax trees are fun again.</Text>
+    </Group>}
     onClose={onDismiss}
   >
     <Stack>
-      <Text size="xl" weight={700} align="center">
+      <Text weight={700}>
         Welcome to NPBloom!
       </Text>
       <Text>
