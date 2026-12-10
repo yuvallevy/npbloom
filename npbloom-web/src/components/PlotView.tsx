@@ -11,6 +11,8 @@ import useModifierKey from '../useModifierKey';
 import SettingsStateContext from '../SettingsStateContext';
 import GuidedTour from './meta/guided-tour/GuidedTour.tsx';
 import PlotPlaceholder from './meta/PlotPlaceholder.tsx';
+import WelcomeModal from './meta/WelcomeModal.tsx';
+import { isFirstVisit } from '../firstVisit';
 import './PlotView.scss';
 
 const PlotView: React.FC = () => {
@@ -18,6 +20,7 @@ const PlotView: React.FC = () => {
   const { strWidth } = useContext(SettingsStateContext);
 
   const [guidedTourActive, setGuidedTourActive] = useState<boolean>(false);
+  const [welcomeOpened, setWelcomeOpened] = useState<boolean>(isFirstVisit);
   
   const svgRef = useRef<SVGSVGElement>(null);
 
@@ -65,6 +68,12 @@ const PlotView: React.FC = () => {
   const htmlOverlaysAcceptMouseEvents = isMouseIdle && !isShapeToolActive;
 
   const handleGuidedTourComplete = useCallback(() => setGuidedTourActive(false), []);
+
+  const handleWelcomeTourRequest = useCallback(() => {
+    setWelcomeOpened(false);
+    setGuidedTourActive(true);
+  }, []);
+  const handleWelcomeDismiss = useCallback(() => setWelcomeOpened(false), []);
 
   return <>
     <svg
@@ -151,6 +160,11 @@ const PlotView: React.FC = () => {
       acceptMouseEvents={htmlOverlaysAcceptMouseEvents}
       onTourRequest={() => setGuidedTourActive(true)}
     />}
+    <WelcomeModal
+      opened={welcomeOpened}
+      onTourRequest={handleWelcomeTourRequest}
+      onDismiss={handleWelcomeDismiss}
+    />
   </>;
 };
 
