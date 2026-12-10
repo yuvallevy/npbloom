@@ -83,13 +83,12 @@ jobs:
         path: npbloom-web-dist
 
     - name: Deploy over FTP
-      uses: sand4rt/ftp-deployer@v1.7
+      uses: wlixcc/SFTP-Deploy-Action@v1.2.6
       with:
-        sftp: true
-        host: yuvalinguist.space
-        port: 22
         username: ${{ secrets.YS_FTP_USERNAME }}
         password: ${{ secrets.YS_FTP_PASSWORD }}
-        remote_folder: ${{ secrets.YS_REMOTE_FOLDER }}
-        local_folder: npbloom-web-dist
-        cleanup: true
+        server: yuvalinguist.space
+        port: 22
+        local_path: ./npbloom-web-dist/*
+        remote_path: ${{ secrets.YS_REMOTE_FOLDER }}
+        sftp_only: true
