@@ -20,14 +20,17 @@ import {
   NodeIndicatorInPlot,
   NodeSelectionInPlot,
   PositionedBranchingNode,
+  PositionedFloatingNode,
   PositionedNode,
   PositionedTerminalNode,
   PositionedAnchoredTree,
+  PositionedTreeBase,
   SelectionInPlot,
   SetSelection,
   StartEditing,
   TerminalNodeCreationTrigger,
   TreeSelectionInPlot,
+  WithChildren,
 } from 'npbloom-core';
 import { Id } from '../types';
 import './TreeView.scss';
@@ -53,7 +56,7 @@ interface NodeCreationTriggerClickZoneProps {
 
 interface TreeViewProps {
   treeId: Id;
-  tree: PositionedAnchoredTree;
+  tree: PositionedTreeBase;
   isAltHeld?: boolean;
   acceptMouseEvents?: boolean;
   nodeDragOffset?: ClientCoordsOffset;
@@ -67,7 +70,10 @@ const prettyNodeLabel = (rawNodeLabel: string): string => {
   return (formatSubscriptInString(rawNodeLabel) || rawNodeLabel).replace(/^([a-zA-Z])'/g, `$1\u0304`);
 }
 
-const renderChildNodeConnections = (node: PositionedBranchingNode, allNodes: EntitySet<PositionedNode>): React.ReactNode[] => {
+const renderChildNodeConnections = (
+  node: PositionedNode & WithChildren,
+  allNodes: EntitySet<PositionedNode>,
+): React.ReactNode[] => {
   // If there is only one child, we simply render one line
   if (node.childrenAsArray.length === 1) {
     const childNode = allNodes.get(node.childrenAsArray[0]);
@@ -140,6 +146,13 @@ const renderTriangleConnection = (nodeId: Id, node: PositionedTerminalNode): Rea
     d={`M${node.position.treeX} ${node.position.treeY} L${node.triangle.treeX1} ${TRIANGLE_BASE_Y}  L${node.triangle.treeX2} ${TRIANGLE_BASE_Y} Z`}
   />;
 
+const renderFloatingTriangleConnection = (
+  node: PositionedFloatingNode,
+  allNodes: EntitySet<PositionedNode>,
+): React.ReactNode => {
+  return false; // TODO
+};
+
 const renderNode = (
   nodeId: Id,
   node: PositionedNode,
@@ -200,6 +213,9 @@ const renderNode = (
   />,
   node instanceof PositionedTerminalNode && renderTriangleConnection(nodeId, node),
   node instanceof PositionedBranchingNode && renderChildNodeConnections(node, allNodes),
+  node instanceof PositionedFloatingNode && (node.triangle
+    ? renderFloatingTriangleConnection(node, allNodes)
+    : renderChildNodeConnections(node, allNodes)),
 ];
 
 const NodeCreationTriggerClickZone: React.FC<NodeCreationTriggerClickZoneProps> = ({
@@ -299,7 +315,9 @@ const TreeView: React.FC<TreeViewProps> = ({
 
   // Strikethrough rendering
   const strikethroughYPosition = 0.75 * SENTENCE_FONT_SIZE_PX;
-  const strikethroughLines = tree.strikethroughXRangesAsArray.map(({ treeX1, treeX2 }) =>
+  // Sentence-based strikethroughs only exist in anchored trees
+  const anchoredTree = tree instanceof PositionedAnchoredTree ? tree : undefined;
+  const strikethroughLines = (anchoredTree?.strikethroughXRangesAsArray ?? []).map(({ treeX1, treeX2 }) =>
     <line
       key={`${treeX1}-${treeX2}`}
       data-npb-export={true}
@@ -337,8 +355,9 @@ const TreeView: React.FC<TreeViewProps> = ({
         className="TreeView--tree-outline"
       />
     </g>
-    {getNodeCreationTriggers(
-      tree,
+    {/* TODO: floating-tree node creation triggers */}
+    {anchoredTree && getNodeCreationTriggers(
+      anchoredTree,
       strWidth,
       state.selection,
     ).map(trigger =>

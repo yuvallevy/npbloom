@@ -92,11 +92,11 @@ const PlotView: React.FC = () => {
           <polygon points="0 0, -10 3.5, 0 7" fill="#000" />
         </marker>
       </defs>
-      {plot.trees.filter(tree => tree instanceof PositionedAnchoredTree).map(tree =>
+      {plot.trees.map(tree =>
         <TreeView
           key={`tree-${tree.id}`}
           treeId={tree.id}
-          tree={tree as PositionedAnchoredTree}
+          tree={tree}
           isAltHeld={isAltHeld}
           acceptMouseEvents={svgEntitiesAcceptMouseEvents}
           nodeDragOffset={mouseInteractionMode === MouseInteractionMode.DraggingNodes ? dragOffset : undefined}
@@ -140,7 +140,7 @@ const PlotView: React.FC = () => {
       />)}
     {editedNodeIndicator && <LabelNodeEditor
       key={`editable-nodes-${editedNodeIndicator.nodeId}`}
-      tree={plot.tree(editedNodeIndicator.treeId) as PositionedAnchoredTree}
+      tree={plot.tree(editedNodeIndicator.treeId)}
       nodeId={editedNodeIndicator.nodeId}
     />}
     <ZoomControl acceptMouseEvents={isMouseIdle} />

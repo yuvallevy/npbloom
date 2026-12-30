@@ -3,6 +3,7 @@ import {
   applyNodePositionsToPlot,
   ResolvedNodeBoundEnclosureShape,
   TreeSelectionInPlot,
+  PositionedFloatingTree,
   PositionedAnchoredTree
 } from 'npbloom-core';
 import useUiState from './useUiState';
@@ -169,7 +170,8 @@ const useTreeExport = () => {
     // thanks to their two-layer positioning system (the outer layer is simply discarded)
     clones.forEach(clone => exportSvg.appendChild(clone));
 
-    const sentence = tree instanceof PositionedAnchoredTree ? tree.sentence : 'tree';
+    const sentence = tree instanceof PositionedAnchoredTree ? tree.sentence :
+      tree instanceof PositionedFloatingTree ? tree.getSentence() : ''
     const filename = (sentence.replace(/[^a-z0-9]+/gi, '_').toLowerCase().slice(0, 30) || 'tree') + '.png';
     saveSvgAsImage(exportSvg, filename);
   };
